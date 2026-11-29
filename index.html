@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Mini GTA 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Courier New",monospace;color:#fff;user-select:none}
-canvas#gl{display:block;width:100vw;height:100vh;filter:contrast(1.06) saturate(1.12)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Courier New",monospace;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#gl{display:block;width:100vw;height:100vh;height:100dvh;filter:contrast(1.06) saturate(1.12);touch-action:none}
 .hud{position:fixed;pointer-events:none;text-shadow:1px 1px 2px #000,0 0 6px #000}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
 #tint{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:transparent}
@@ -34,9 +36,35 @@ canvas#gl{display:block;width:100vw;height:100vh;filter:contrast(1.06) saturate(
 #cross::before,#cross::after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
 #cross::before{left:8px;top:0;width:2px;height:18px}#cross::after{left:0;top:8px;width:18px;height:2px}
 #over,#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
-#over{background:rgba(0,0,0,.7)}#end{background:rgba(60,0,0,.55);display:none;pointer-events:none}
+#over{background:rgba(0,0,0,.7);z-index:50}#end{background:rgba(60,0,0,.55);display:none;pointer-events:none;z-index:40}
 #end h1{font-size:72px;margin:0;color:#ff3030}#over h1{margin:0 0 10px}
 #over p,#end p{line-height:1.6;margin:4px}
+.mi{padding:1px 0}
+/* ---- TELEFONO ---- */
+#look{position:fixed;inset:0;z-index:5;touch-action:none}
+.tb,.sb{position:fixed;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);color:#fff;font:bold 12px monospace;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.tb{width:58px;height:58px;border-radius:50%}
+.sb{width:50px;height:32px;border-radius:10px;top:40px;font-size:11px}
+.tb.on,.sb.on{background:rgba(255,210,60,.55)}
+#joy{position:fixed;left:26px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);z-index:10;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+#rot{position:fixed;inset:0;background:#000;color:#fff;z-index:60;display:none;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:20px}
+body.touch #mini{width:116px;height:116px;top:8px;right:8px}
+body.touch #clock{top:128px;right:8px;width:116px;font-size:12px}
+body.touch #weapon{right:8px;bottom:auto;top:148px;font-size:14px}
+body.touch #money{font-size:18px;left:10px;top:6px}
+body.touch #hpb{left:10px;top:34px;width:140px;height:9px}
+body.touch #armb{left:10px;top:46px;width:140px}
+body.touch #stars{left:10px;top:54px;font-size:18px}
+body.touch #esc{left:10px;top:82px;font-size:12px;max-width:42vw}
+body.touch #mission{top:6px;font-size:12px;white-space:normal;max-width:42vw}
+body.touch #speed{font-size:18px;bottom:10px}
+body.touch #msg{font-size:15px;white-space:normal;width:60vw;bottom:96px;text-align:center}
+body.touch #prompt{font-size:14px;bottom:130px}
+body.touch #shop,body.touch #navp{pointer-events:auto;z-index:20;font-size:15px;line-height:1.35;max-height:82vh;overflow:auto;padding:8px 14px}
+body.touch #shop .mi,body.touch #navp .mi{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+body.touch #shop{top:48%}
+@media (orientation:portrait){body.touch #rot{display:flex}}
 </style></head><body>
 <canvas id="gl"></canvas><div id="vig"></div><div id="tint"></div><div id="glare"></div><div id="hurt"></div><div id="fade"></div>
 <canvas id="bigmap" width="560" height="560"></canvas>
@@ -47,23 +75,29 @@ canvas#gl{display:block;width:100vw;height:100vh;filter:contrast(1.06) saturate(
 <div id="weapon" class="hud"></div><div id="speed" class="hud"></div><div id="msg" class="hud"></div>
 <div id="prompt" class="hud"></div><div id="shop" class="hud"></div><div id="navp" class="hud"></div>
 <div id="mission" class="hud"></div><div id="clock" class="hud"></div><div id="cross" class="hud"></div>
-<div id="end"><div><h1 id="endt">WASTED</h1><p>Premi R per ripartire</p></div></div>
-<div id="over"><div><h1>MINI GTA 3D</h1><p>Clicca per giocare</p><p>WASD muovi · mouse guarda · click spara/lancia (anche da auto ed elicottero) · tasto destro zoom cecchino · rotella cambia arma · 1-7 armi · E corri · Spazio salta/freno a mano</p><p>Q auto/elicottero · F entra/esci/parcheggia/PARACADUTE · X rapina/dormi · B corrompi (con la mappa aperta: base militare) · R ricarica · L pioggia · M mappa e navigatore</p><p>Elicottero: Spazio sali · C scendi · E turbo. Se sta per cadere: F = paracadute.<br>A 6 stelle: abbatti i 3 elicotteri e raggiungi i confini della mappa. La base militare è nella campagna a est: non entrare!</p></div></div>
+<div id="end"><div><h1 id="endt">WASTED</h1><p id="endp">Premi R per ripartire</p></div></div>
+<div id="rot">Ruota il telefono in orizzontale</div>
+<div id="over"><div><h1>MINI GTA 3D</h1><p id="startp">Clicca per giocare</p>
+<p class="pc">WASD muovi · mouse guarda · click spara/lancia (anche da auto ed elicottero) · tasto destro zoom cecchino · rotella cambia arma · 1-7 armi · E corri · Spazio salta/freno a mano</p><p class="pc">Q auto/elicottero · F entra/esci/parcheggia/PARACADUTE · X rapina/dormi · B corrompi (con la mappa aperta: base militare) · R ricarica · L pioggia · M mappa e navigatore</p>
+<p class="tc" style="display:none">Telefono: joystick a sinistra per muoverti · trascina a destra per guardare · SPARA, SALTA, CORRI, AUTO (sali/scendi), ENTRA (entra/esci/paracadute), X (rapina/dormi) · in alto: ARMA, R, MAPPA, B, GIÙ (elicottero), ZOOM, II (pausa) · tocca le voci dei menu per scegliere</p>
+<p>Elicottero: Spazio sali · C scendi · E turbo. Se sta per cadere: F = paracadute.<br>A 6 stelle: abbatti i 3 elicotteri e raggiungi i confini della mappa. La base militare è nella campagna a est: non entrare!</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),fadeEl=$('fade');
+const TOUCH=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);
+if(TOUCH){document.body.classList.add('touch');for(const e of document.querySelectorAll('.pc'))e.style.display='none';for(const e of document.querySelectorAll('.tc'))e.style.display='block';$('startp').textContent='Tocca per giocare';$('endp').textContent='Tocca lo schermo per ripartire'}
 const rnd=n=>Math.floor(Math.random()*n),rf=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 const sst=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const angd=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
-const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!TOUCH});
+renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.75));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b5e8);scene.fog=new THREE.Fog(0xa8c8e8,90,560);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const hemi=new THREE.HemisphereLight(0xbfd8ff,0x556644,.8);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0d0,1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff0d0,1);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:320});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
 const flash=new THREE.PointLight(0xff8830,0,70);scene.add(flash);
 const mfl=new THREE.PointLight(0xffd070,0,12);scene.add(mfl);
@@ -1112,12 +1146,10 @@ function camUpdate(dt){const c=G.car,ins=G.inside,fl=G.fly;let tx,ty,tz,dist,sid
  const zoom=cam.zoom&&G.w===6&&!ins,fov=zoom?20:65+(c?Math.min(15,Math.hypot(c.vx,c.vz)*.4):0)+(fl?6:0);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,(zoom?10:4)*dt);camera.updateProjectionMatrix()}
  if(c){spot.position.set(c.x+Math.sin(c.ang)*2.5,.9+c.y,c.z+Math.cos(c.ang)*2.5);spot.target.position.set(c.x+Math.sin(c.ang)*25,c.y,c.z+Math.cos(c.ang)*25)}}
 // pioggia con schizzi sul terreno
-const NRN=1600,rxy=new Float32Array(NRN*3),rpos=new Float32Array(NRN*6);for(let i=0;i<NRN;i++){rxy[i*3]=rf(-35,35);rxy[i*3+1]=rf(0,32);rxy[i*3+2]=rf(-35,35)}
+const NRN=TOUCH?700:1600,rxy=new Float32Array(NRN*3),rpos=new Float32Array(NRN*6);for(let i=0;i<NRN;i++){rxy[i*3]=rf(-35,35);rxy[i*3+1]=rf(0,32);rxy[i*3+2]=rf(-35,35)}
 const rainG=new THREE.BufferGeometry();rainG.setAttribute('position',new THREE.BufferAttribute(rpos,3));
 const rainM=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:0xb8cce4,transparent:true,opacity:0,depthWrite:false}));rainM.frustumCulled=false;scene.add(rainM);
 function rainUpd(dt){const g=weather.cur;rainM.visible=g>.03&&!G.inside;rainM.material.opacity=.5*g;if(!rainM.visible)return;const cx=camera.position.x,cy=camera.position.y-8,cz=camera.position.z;
- for(let i=0;i<NRN;i++){let y=rxy[i*3+1]-28*dt;if(y<0){y+=32;rxy[i*3]=rf(-35,35);rxy[i*3+2]=rf(-35,35)}rxy[i*3+1]=y;const x=cx+rxy[i*3],yy=cy+y,z=cz+rxy[i*3+2],o=i*6;
-  rpos[o]=x;rpos[o+1]=yy;rpos[o+2]=z;rpos[o+3]=x+.1;rpos[o+4]=yy+1.1;rpos[o+5]=z+.04function rainUpd(dt){const g=weather.cur;rainM.visible=g>.03&&!G.inside;rainM.material.opacity=.5*g;if(!rainM.visible)return;const cx=camera.position.x,cy=camera.position.y-8,cz=camera.position.z;
  for(let i=0;i<NRN;i++){let y=rxy[i*3+1]-28*dt;if(y<0){y+=32;rxy[i*3]=rf(-35,35);rxy[i*3+2]=rf(-35,35);if(Math.random()<.05*g){const sx=cx+rxy[i*3],sz=cz+rxy[i*3+2];emit(sx,groundH(sx,sz)+.12,sz,rf(-.6,.6),rf(.8,1.6),rf(-.6,.6),.28,.1,0xcfe0f0,0,9)}}
   rxy[i*3+1]=y;const x=cx+rxy[i*3],yy=cy+y,z=cz+rxy[i*3+2],o=i*6;
   rpos[o]=x;rpos[o+1]=yy;rpos[o+2]=z;rpos[o+3]=x+.1;rpos[o+4]=yy+1.1;rpos[o+5]=z+.04}
@@ -1146,6 +1178,7 @@ function drawBig(){if(!bigOn)return;const s=560/WSZ,X=v=>(v+MO)*s;bc.clearRect(0
  for(const h of phelis){bc.fillStyle=Math.floor(T*4)%2?'#ff3030':'#ffffff';bc.beginPath();bc.arc(X(h.x),X(h.z),5,0,6.3);bc.fill()}
  bc.fillStyle='#fff';bc.font='bold 14px monospace';bc.fillText('MONTAGNE',280,40);bc.fillText('PALUDE',280,545);bc.save();bc.translate(20,280);bc.rotate(-Math.PI/2);bc.fillText('CAMPAGNA',0,0);bc.restore();bc.save();bc.translate(545,280);bc.rotate(Math.PI/2);bc.fillText('CAMPAGNA',0,0);bc.restore();
  const ux=Math.sin(cam.yaw),uz=Math.cos(cam.yaw),px=X(G.x),pz=X(G.z);bc.fillStyle='#fff';bc.strokeStyle='#000';bc.lineWidth=2;bc.beginPath();bc.moveTo(px+ux*12,pz+uz*12);bc.lineTo(px-ux*6-uz*7,pz-uz*6+ux*7);bc.lineTo(px-ux*6+uz*7,pz-uz*6-ux*7);bc.closePath();bc.fill();bc.stroke()}
+const NV=['Casa','Rivenditore','Armeria','Banca','Metropolitana','Garage','Casinò','Salone auto','Furgone blindato'];
 function hud(){$('money').textContent='$ '+G.money+'   🏦 $'+G.bank;$('hp').style.width=cl(G.hp,0,100)+'%';
  $('armb').style.display=G.armor>0?'block':'none';$('armf').style.width=cl(G.armor,0,100)+'%';$('stars').textContent='★'.repeat(G.stars)+'☆'.repeat(6-G.stars);
  let et='';
@@ -1174,9 +1207,9 @@ function hud(){$('money').textContent='$ '+G.money+'   🏦 $'+G.bank;$('hp').st
    else if(cars.some(c=>!c.wreck&&Math.hypot(c.x-G.x,c.z-G.z)<4))pr='Q: sali in auto'}}
  $('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;
  const sh=$('shop'),ins=G.inside;let h='';
- if(ins&&!G.ride){const M=menu(ins);if(M.length)h='<b style="color:#ffd23c">'+TITLE[ins.type]+'</b><br>'+M.map((m,k)=>(k+1)+' · '+m[0]).join('<br>')+(ins.type==='banca'?'<br>Conto: $'+G.bank+' · Contanti: $'+G.money:'')}
+ if(ins&&!G.ride){const M=menu(ins);if(M.length)h='<b style="color:#ffd23c">'+TITLE[ins.type]+'</b>'+M.map((m,k)=>'<div class="mi" data-k="'+k+'">'+(k+1)+' · '+m[0]+'</div>').join('')+(ins.type==='banca'?'<div>Conto: $'+G.bank+' · Contanti: $'+G.money+'</div>':'')}
  if(sh._h!==h){sh._h=h;sh.innerHTML=h;sh.style.display=h?'block':'none'}
- const np=$('navp');let nh='';if(bigOn)nh='<b style="color:#c8b450">NAVIGATORE</b><br>1 · Casa<br>2 · Rivenditore<br>3 · Armeria<br>4 · Banca<br>5 · Metropolitana<br>6 · Garage<br>7 · Casinò<br>8 · Salone auto<br>9 · Furgone blindato<br>B · Base militare<br>0 · Missione<br><br>Meta: '+(G.six?'confine della mappa':G.nav?G.nav.label:'missione');
+ const np=$('navp');let nh='';if(bigOn)nh='<b style="color:#c8b450">NAVIGATORE</b>'+NV.map((s,i)=>'<div class="mi" data-n="'+(i+1)+'">'+(i+1)+' · '+s+'</div>').join('')+'<div class="mi" data-n="10">B · Base militare</div><div class="mi" data-n="0">0 · Missione</div><div>Meta: '+(G.six?'confine della mappa':G.nav?G.nav.label:'missione')+'</div>';
  if(np._h!==nh){np._h=nh;np.innerHTML=nh;np.style.display=nh?'block':'none'}
  const m=mission,tx=G.six?'SOPRAVVIVENZA: elicotteri abbattuti '+G.six.killed+'/3 · poi raggiungi i confini':G.nav?'NAVIGATORE: '+G.nav.label+' ('+Math.round(Math.hypot(G.nav.x-G.x,G.nav.z-G.z))+' m)':!m||m.st==='attesa'?'Prossima missione in arrivo...':m.tp==='caccia'?"INSEGUIMENTO: distruggi l'auto nera ("+Math.round(Math.hypot(m.x-G.x,m.z-G.z))+' m)  tempo '+Math.max(0,m.tempo|0)+' s':
   m.st==='ritiro'?(m.tp==='taxi'?'TAXI: raggiungi il cliente in auto':'PACCO: vai al faro giallo IN AUTO')+' ('+Math.round(Math.hypot(m.x-G.x,m.z-G.z))+' m)':
@@ -1185,7 +1218,7 @@ function hud(){$('money').textContent='$ '+G.money+'   🏦 $'+G.bank;$('hp').st
  $('clock').textContent=String(hour|0).padStart(2,'0')+':'+String((hour%1*60)|0).padStart(2,'0')+(weather.cur>.3?'  ☔':'')+(isNight()?'  ☾':'')+'  '+lastZone;
  if(m&&m.st!=='attesa'&&!G.six){marker.visible=true;marker.position.set(m.x,30,m.z);marker.material.color.setHex(m.tp==='caccia'?0xff3030:m.st==='ritiro'?0xffd23c:0x40e060)}else marker.visible=false}
 
-// ---------- INPUT ----------
+// ---------- INPUT (tastiera e mouse) ----------
 addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(paused||G.ride)return;
  if(e.code==='KeyQ')toggleCar();
  else if(e.code==='KeyR'){if(fine)respawn();else reload()}
@@ -1208,11 +1241,55 @@ addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('wheel',e=>{if(paused||G.inside||fine||G.ride)return;const own=[];for(let i=0;i<7;i++)if(G.has[i])own.push(i);if(own.length<2)return;
  let k=own.indexOf(G.w);if(k<0)k=0;k=(k+(e.deltaY>0?1:-1)+own.length)%own.length;G.w=own[k];G.ric=0;msg(ARMI[G.w].n,1)},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
-$('over').addEventListener('click',()=>{audio();renderer.domElement.requestPointerLock()});
-document.addEventListener('pointerlockchange',()=>{paused=document.pointerLockElement!==renderer.domElement;$('over').style.display=paused?'flex':'none';if(paused){keys.clear();mouseDown=false;cam.zoom=false}});
-addEventListener('mousemove',e=>{if(paused)return;const k=cam.zoom&&G.w===6?.35:1;cam.yaw-=e.movementX*.0022*k;cam.pitch=cl(cam.pitch+e.movementY*.0022*k,-.35,1.1)});
-addEventListener('mousedown',e=>{if(paused)return;if(e.button===0){mouseDown=true;clicked=true}else if(e.button===2)cam.zoom=true});
-addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;else if(e.button===2)cam.zoom=false});
+$('over').addEventListener('click',()=>{audio();
+ if(TOUCH){paused=false;$('over').style.display='none';const el=document.documentElement;try{const p=(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ else renderer.domElement.requestPointerLock()});
+document.addEventListener('pointerlockchange',()=>{if(TOUCH)return;paused=document.pointerLockElement!==renderer.domElement;$('over').style.display=paused?'flex':'none';if(paused){keys.clear();mouseDown=false;cam.zoom=false}});
+addEventListener('mousemove',e=>{if(paused||TOUCH)return;const k=cam.zoom&&G.w===6?.35:1;cam.yaw-=e.movementX*.0022*k;cam.pitch=cl(cam.pitch+e.movementY*.0022*k,-.35,1.1)});
+addEventListener('mousedown',e=>{if(paused||TOUCH)return;if(e.button===0){mouseDown=true;clicked=true}else if(e.button===2)cam.zoom=true});
+addEventListener('mouseup',e=>{if(TOUCH)return;if(e.button===0)mouseDown=false;else if(e.button===2)cam.zoom=false});
+
+// ---------- INPUT (telefono) ----------
+if(TOUCH){
+ const tUI=document.createElement('div');document.body.appendChild(tUI);
+ const key=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,bubbles:true}));
+ const tap=c=>{key(c,1);key(c,0)};
+ // tocca le voci dei menu e del navigatore
+ $('shop').addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t||!G.inside||G.ride)return;const f=menu(G.inside)[+t.dataset.k];if(f)f[1]()});
+ $('navp').addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(t)navPick(+t.dataset.n)});
+ // trascina per guardare
+ const look=document.createElement('div');look.id='look';tUI.appendChild(look);
+ let lid=null,lx=0,ly=0;
+ look.addEventListener('pointerdown',e=>{e.preventDefault();if(paused)return;if(fine){tap('KeyR');return}lid=e.pointerId;lx=e.clientX;ly=e.clientY;try{look.setPointerCapture(e.pointerId)}catch(_){}});
+ look.addEventListener('pointermove',e=>{if(e.pointerId!==lid||paused)return;e.preventDefault();const k=cam.zoom&&G.w===6?.35:1;cam.yaw-=(e.clientX-lx)*.0055*k;cam.pitch=cl(cam.pitch+(e.clientY-ly)*.0055*k,-.35,1.1);lx=e.clientX;ly=e.clientY});
+ const lend=e=>{if(e.pointerId===lid)lid=null};look.addEventListener('pointerup',lend);look.addEventListener('pointercancel',lend);
+ // joystick
+ const joy=document.createElement('div');joy.id='joy';const knob=document.createElement('div');knob.id='knob';joy.appendChild(knob);tUI.appendChild(joy);
+ let jid=null;const JR=55,setK=(c,on)=>{if(on)keys.add(c);else keys.delete(c)};
+ const jrel=()=>{['KeyW','KeyA','KeyS','KeyD'].forEach(c=>keys.delete(c));knob.style.transform=''};
+ const jset=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';const t=.3*JR;setK('KeyW',dy<-t);setK('KeyS',dy>t);setK('KeyA',dx<-t);setK('KeyD',dx>t)};
+ joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}jset(e)});
+ joy.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();jset(e)}});
+ const jend=e=>{if(e.pointerId===jid){jid=null;jrel()}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+ // pulsanti
+ function mkBtn(label,cls,style,down,up){const b=document.createElement('div');b.className=cls;b.textContent=label;b.style.cssText=style;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');down()});
+  const end=()=>{if(b.classList.contains('on')){b.classList.remove('on');if(up)up()}};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('pointerleave',end);tUI.appendChild(b);return b}
+ const hold=c=>[()=>key(c,1),()=>key(c,0)];
+ mkBtn('SPARA','tb','right:14px;bottom:20px;width:84px;height:84px;font-size:14px;background:rgba(255,60,60,.25)',()=>{mouseDown=true;clicked=true},()=>{mouseDown=false});
+ mkBtn('SALTA','tb','right:112px;bottom:24px',...hold('Space'));
+ mkBtn('AUTO','tb','right:112px;bottom:90px',()=>tap('KeyQ'));
+ mkBtn('ENTRA','tb','right:180px;bottom:24px',()=>tap('KeyF'));
+ mkBtn('X','tb','right:180px;bottom:90px',()=>tap('KeyX'));
+ mkBtn('CORRI','tb','right:14px;bottom:114px',...hold('KeyE'));
+ const SB=[['ARMA',()=>dispatchEvent(new WheelEvent('wheel',{deltaY:1}))],['R',()=>tap('KeyR')],['MAPPA',()=>tap('KeyM')],['B',()=>tap('KeyB')],['GIÙ',null,'KeyC'],['ZOOM',()=>{cam.zoom=!cam.zoom}],['II',()=>{paused=true;keys.clear();mouseDown=false;cam.zoom=false;jrel();$('over').style.display='flex'}]];
+ SB.forEach((s,i)=>{const st='left:calc(50% - 189px + '+(i*54)+'px)';if(s[2])mkBtn(s[0],'sb',st,...hold(s[2]));else mkBtn(s[0],'sb',st,s[1])});
+ // impedisce zoom e scroll della pagina
+ document.addEventListener('gesturestart',e=>e.preventDefault());
+ document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#shop,#navp'))return;e.preventDefault()},{passive:false});
+}
 
 // ---------- AVVIO ----------
 addCar(86.8,93,0,0xff5a1a,'sport','fis');parkCars(30);for(let i=0;i<14;i++)spawnTraffic(40,220);for(let i=0;i<24;i++)spawnPed(8,70);for(let i=0;i<3;i++)spawnPatrol();newMission();updLights();
