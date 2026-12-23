@@ -140,11 +140,13 @@ function mkWall(cols,rows,rib){const lit=[],S=512,cw=S/cols,ch=S/rows,ww=rib?cw*
    if(kind===2){c.fillStyle='rgba(0,0,0,.14)';for(let x=0;x<=S;x+=cw)c.fillRect(x-1,0,2,S)}}
   for(let y=0;y<rows;y++){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,y*ch+ch*.9,S,ch*.05);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(0,y*ch+ch*.95,S,3);
    for(let x=0;x<cols;x++){const px=x*cw+(cw-ww)/2,py=y*ch+ch*.14;
-    c.fillStyle='#6f7378';c.fillRect(px-4,py-4,ww+8,wh+8);
+    c.fillStyle='rgba(10,16,22,.34)';c.fillRect(px-5,py-5,ww+10,wh+10);
+    c.fillStyle=kind===1?'#887761':kind===2?'#727a7f':'#a6a39b';c.fillRect(px-3,py-3,ww+6,wh+6);
     const gr=c.createLinearGradient(0,py,0,py+wh);gr.addColorStop(0,'#5d84a8');gr.addColorStop(.45,'#27384c');gr.addColorStop(1,'#121a26');c.fillStyle=gr;c.fillRect(px,py,ww,wh);
-    c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.moveTo(px,py);c.lineTo(px+ww*.55,py);c.lineTo(px,py+wh*.7);c.fill();
-    c.fillStyle='#8f9398';c.fillRect(px+ww/2-1.5,py,3,wh);c.fillRect(px,py+wh*.45,ww,3);
-    c.fillStyle='#b5b7ba';c.fillRect(px-6,py+wh+4,ww+12,5);
+    c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.moveTo(px+2,py+2);c.lineTo(px+ww*.3,py+2);c.lineTo(px+2,py+wh*.55);c.fill();
+    c.fillStyle='rgba(12,18,24,.72)';c.fillRect(px+ww/2-1.5,py,3,wh);c.fillRect(px,py+wh*.48,ww,2);
+    if(Math.random()<.2){c.fillStyle='rgba(32,43,52,.65)';for(let sy=py+wh*.58;sy<py+wh*.86;sy+=4)c.fillRect(px+2,sy,ww-4,1)}
+    c.fillStyle='rgba(238,235,224,.72)';c.fillRect(px-6,py+wh+3,ww+12,3);
     if(Math.random()<.2){c.fillStyle='rgba(235,225,200,.55)';c.fillRect(px,py,ww,wh*(.3+Math.random()*.4))}
     if(Math.random()<.45)lit.push([px,py])}}});
  const e=canvasTex(S,S,c=>{c.fillStyle='#000';c.fillRect(0,0,S,S);for(const[px,py]of lit){c.fillStyle=`rgb(255,${190+rnd(50)},${110+rnd(70)})`;c.fillRect(px,py,ww/2-1.5,wh);c.fillRect(px+ww/2+1.5,py,ww/2-1.5,wh)}});
@@ -211,7 +213,7 @@ function zoneAt(x,z){zw(x,z);for(const c of CITIES)if(Math.abs(x-c.cx)<c.hw&&Mat
 function nearBorder(){const dl=G.x-WMIN,dr=WMAX-G.x,dt=G.z-WMIN,db=WMAX-G.z,m=Math.min(dl,dr,dt,db);if(m===dl)return{x:WMIN,z:G.z,d:m};if(m===dr)return{x:WMAX,z:G.z,d:m};if(m===dt)return{x:G.x,z:WMIN,d:m};return{x:G.x,z:WMAX,d:m}}
 
 const cells={},EMPTY=[],bList=[],blocksMini=[],DOORS=[],acL=[],antL=[],roofL=[],SPOTS=[],BANKS=[],DEALERS=[],GARAGES=[],METRO=[];let HOME=null;
-const shopL=[],ledgeL=[],tankL=[],pilL=[],tierL=[],awnL=[],awnC=[],neonL=[],neonC=[],TWRS=[],FENCES=[],AWN=[0xc83232,0x2a5ab0,0xe0a020,0x2a8a50,0xa03aa0,0xe0e0e0,0xe06a20],NEON=[0xff3fa0,0x20e0ff,0xa040ff,0xffe040,0xff6a20];
+const shopL=[],ledgeL=[],tankL=[],pilL=[],tierL=[],corniceL=[],balconyL=[],balconyRailL=[],roofRoomL=[],awnL=[],awnC=[],neonL=[],neonC=[],TWRS=[],FENCES=[],AWN=[0xc83232,0x2a5ab0,0xe0a020,0x2a8a50,0xa03aa0,0xe0e0e0,0xe06a20],NEON=[0xff3fa0,0x20e0ff,0xa040ff,0xffe040,0xff6a20];
 const BENCH=[],HYD=[],TRASH=[],PALMS=[];
 const inCity=(a,b)=>CITIES.some(c=>a>=c.x0/PT&&a<=c.x0/PT+c.nx&&b>=c.z0/PT&&b<=c.z0/PT+c.nz);
 function addCol(x0,z0,x1,z1,h){const b={x0,z0,x1,z1,h};for(let i=Math.floor(x0/PT);i<=Math.floor(x1/PT);i++)for(let j=Math.floor(z0/PT);j<=Math.floor(z1/PT);j++){const k=i+','+j;(cells[k]=cells[k]||[]).push(b)}return b}
@@ -228,9 +230,16 @@ function addBuilding(cx,cz,w,d,h,mat){const g=new THREE.BoxGeometry(w,h,d),uv=g.
  const s=rf(.8,1.4);if(h<100)acL.push([cx+rf(-w/4,w/4),.25+h+.4*s,cz+rf(-d/4,d/4),s,0]);if(h>40&&h<100)antL.push([cx,.25+h+4,cz]);
  shopL.push([cx,.25+1.7,cz,w+.08,3.2,d+.08]);ledgeL.push([cx,.25+3.95,cz,w+.5,.25,d+.5]);awnL.push([cx,.25+3.55,cz,w+1.8,.1,d+1.8]);awnC.push(AWN[rnd(AWN.length)]);
  if(Math.random()<.5){neonL.push([cx,.25+5.4,cz+d/2+.06,Math.min(w*.7,11),.28,.12]);neonC.push(NEON[rnd(NEON.length)])}
- for(const sx of[-1,1])for(const sz of[-1,1])pilL.push([cx+sx*w/2,.25+h/2,cz+sz*d/2,.7,h+.1,.7]);
+ for(const sx of[-1,1])for(const sz of[-1,1])pilL.push([cx+sx*w/2,.25+h/2,cz+sz*d/2,.34,h+.1,.34]);
  if(h>40)tierL.push([cx,.25+h+h*.07,cz,w*.72,h*.14,d*.72]);
  if(h>16&&h<90&&Math.random()<.4)tankL.push([cx+rf(-w/4,w/4),.25+h+1.4,cz+rf(-d/4,d/4),rf(.9,1.3)]);
+ const top=.25+h;
+ corniceL.push([cx,top+.12,cz,w+.5,.24,d+.5],[cx,top+.12,cz+d/2,w+.6,.42,.28],[cx,top+.12,cz-d/2,w+.6,.42,.28],[cx+w/2,top+.12,cz,.28,.42,d+.6],[cx-w/2,top+.12,cz,.28,.42,d+.6]);
+ if(h>10&&h<54&&Math.random()<.38){const floors=Math.min(3,Math.floor((h-4)/5.2)),levels=[];for(let k=0;k<floors;k++)if(Math.random()<.72)levels.push(4.8+k*5.2);
+  for(const y of levels){const bx_=cx+rf(-w*.22,w*.22),width=Math.min(5.4,w*.45),front=cz+d/2+.72;
+   balconyL.push([bx_,y,front,width,.2,1.35]);
+   balconyRailL.push([bx_,y+1,front+1.22,width,.12,.12],[bx_-width/2,y+.5,front+.58,.12,1,.12],[bx_+width/2,y+.5,front+.58,.12,1,.12])}}
+ if(h>22&&Math.random()<.32){const rw=rf(3,5),rd=rf(3,5);roofRoomL.push([cx+rf(-w*.2,w*.2),top+1,cz+rf(-d*.2,d*.2),rw,2,rd])}
  return{cx,cz,w,d,h}}
 function inst(geo,mat,list,shadow){const m=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();
  list.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[4]||0,0);o.scale.setScalar(p[3]||1);o.updateMatrix();m.setMatrixAt(i,o.matrix)});
@@ -759,7 +768,11 @@ const TR={z:RAIL.z0+100,dir:1,wait:3,sp:0,len:82,g:null,sig:new THREE.MeshBasicM
 {const shopM=new THREE.MeshStandardMaterial({color:0x1a2a38,roughness:.15,metalness:.6,emissive:new THREE.Color(.5,.34,.16),emissiveIntensity:0});envMat(shopM,1);allWall.push(shopM);
  instT(boxG,shopM,shopL,false);instT(boxG,stdMat(0xb8b4aa,{roughness:.8,metalness:0}),ledgeL,true);
  inst(new THREE.CylinderGeometry(1.1,1.1,2.2,10),stdMat(0x6a4a2c,{roughness:1}),tankL,true);
- instT(boxG,stdMat(0x1a1c20,{roughness:.4,metalness:.6}),pilL,true);instT(boxG,stdMat(0x181a1f,{roughness:.3,metalness:.6}),tierL,true);
+ instT(boxG,stdMat(0xb4aa98,{roughness:.78,metalness:0}),pilL,true);instT(boxG,stdMat(0x667077,{roughness:.72,metalness:.04}),tierL,true);
+ instT(boxG,stdMat(0xc3b9a7,{roughness:.75,metalness:0}),corniceL,true);
+ instT(boxG,stdMat(0x656c70,{roughness:.72,metalness:.04}),balconyL,true);
+ instT(boxG,stdMat(0x9ca1a0,{roughness:.68,metalness:.06}),roofRoomL,true);
+ instT(boxG,stdMat(0x70787c,{roughness:.75,metalness:.02}),balconyRailL,true);
  instC(boxG,stdMat(0xffffff,{roughness:.7,metalness:0}),awnL,awnC,false);
  instC(boxG,NEONM,neonL,neonC,false);
  const palmMat=stdMat(0x2f7a38,{roughness:.9,metalness:0,side:THREE.DoubleSide});
