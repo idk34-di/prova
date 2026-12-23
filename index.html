@@ -128,7 +128,7 @@ const stars=new THREE.Points(starG,starM);stars.frustumCulled=false;scene.add(st
 // ---------- MATERIALI ----------
 const matCache={};
 function stdMat(c,o){const k=c+JSON.stringify(o||{});return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.2},o||{})))}
-function paintMat(col){const k='paint'+col;return matCache[k]||(matCache[k]=TOUCH?new THREE.MeshStandardMaterial({color:col,roughness:.42,metalness:.08}):new THREE.MeshPhysicalMaterial({color:col,roughness:.42,metalness:.08,clearcoat:.55,clearcoatRoughness:.2}))}
+function paintMat(col){const k='paint'+col;return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.1,roughness:.52,metalness:.04}))}
 function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 function noiseTex(base,vr,n,lines,rx,ry){const t=canvasTex(128,128,c=>{c.fillStyle=base;c.fillRect(0,0,128,128);for(let i=0;i<n;i++){const v=rnd(vr)-vr/2;c.fillStyle=v>0?`rgba(255,255,255,${v/255})`:`rgba(0,0,0,${-v/255})`;c.fillRect(rnd(128),rnd(128),rnd(3)+1,rnd(3)+1)}
  if(lines){c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=2;c.strokeRect(0,0,128,128);c.beginPath();c.moveTo(64,0);c.lineTo(64,128);c.moveTo(0,64);c.lineTo(128,64);c.stroke()}});t.repeat.set(rx,ry);return t}
@@ -152,8 +152,8 @@ function mkWall(cols,rows,rib){const lit=[],S=512,cw=S/cols,ch=S/rows,ww=rib?cw*
 const WV=[mkWall(4,4,false),mkWall(2,5,true),mkWall(5,6,false)],TV=mkWall(6,10,false);
 // palette urbana: facciate di quartiere in colori diversi
 const WALLCOL=[0xe6d7bd,0xd4c0a3,0xaec4ce,0xc98d72,0xb4bd9d,0xe4ddca,0xc85a4a,0x4a78c8,0xe6c84a,0x4ab88a,0x8a5ac8,0xe0884a,0x6aa8c8,0xb85a8a,0x7a9a4a,0xc8a05a];
-const wallMats=WALLCOL.map((c,i)=>{const v=WV[i%3],m=new THREE.MeshStandardMaterial({color:c,map:v.t,emissiveMap:v.e,emissive:new THREE.Color(1,.82,.5),emissiveIntensity:0,roughness:.82,metalness:0});m.userData={tw:v.tw,th:v.th};envMat(m,.12);return m});
-const towerMat=new THREE.MeshStandardMaterial({color:0x9cb8c8,map:TV.t,emissiveMap:TV.e,emissive:new THREE.Color(1,.82,.5),emissiveIntensity:0,roughness:.72,metalness:.05});towerMat.userData={tw:24,th:35};envMat(towerMat,.16);
+const wallMats=WALLCOL.map((c,i)=>{const v=WV[i%3],m=new THREE.MeshStandardMaterial({color:c,map:v.t,emissiveMap:v.e,emissive:new THREE.Color(1,.82,.5),emissiveIntensity:.14,roughness:.82,metalness:0});m.userData={tw:v.tw,th:v.th};envMat(m,.04);return m});
+const towerMat=new THREE.MeshStandardMaterial({color:0x9cb8c8,map:TV.t,emissiveMap:TV.e,emissive:new THREE.Color(1,.82,.5),emissiveIntensity:.14,roughness:.72,metalness:.05});towerMat.userData={tw:24,th:35};envMat(towerMat,.05);
 const allWall=[...wallMats,towerMat];
 const NEONM=new THREE.MeshBasicMaterial({color:0x222222});
 
@@ -254,7 +254,7 @@ function furn(x0,z0,cx){BENCH.push([cx+8,.45,z0+.9,1.8,.5,.6]);HYD.push([x0+2.2,
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
  const tm=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:noiseTex('#e0e0e0',60,2600,false,1,1),roughness:1,metalness:0}));tm.receiveShadow=true;scene.add(tm)}
 const waterTex=canvasTex(128,128,c=>{c.fillStyle='#2d78b0';c.fillRect(0,0,128,128);for(let i=0;i<60;i++){c.fillStyle=`rgba(255,255,255,${rf(.04,.14)})`;c.fillRect(rnd(128),rnd(128),rf(8,30),2)}});waterTex.repeat.set(6,100);
-const waterMat=new THREE.MeshStandardMaterial({map:waterTex,color:0x9fd0f0,roughness:.15,metalness:0,emissive:0x0a2438,transparent:true,opacity:.92});envMat(waterMat,1);
+const waterMat=new THREE.MeshStandardMaterial({map:waterTex,color:0x78c6e8,roughness:.22,metalness:0,emissive:0x163b54,emissiveIntensity:.55,transparent:false,opacity:1});envMat(waterMat,.18);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(RX1-RX0,WSZ+200).rotateX(-Math.PI/2),waterMat);water.position.set((RX0+RX1)/2,-1.1,240);scene.add(water);
 const swampMat=new THREE.MeshStandardMaterial({color:0x4f6b3a,roughness:.25,metalness:0,transparent:true,opacity:.86,emissive:0x0a1408});envMat(swampMat,.7);
 {const sw=new THREE.Mesh(new THREE.PlaneGeometry(WSZ,WMAX-EXT-4).rotateX(-Math.PI/2),swampMat);sw.position.set((WMIN+WMAX)/2,-.55,(EXT+4+WMAX)/2);scene.add(sw)}
@@ -400,8 +400,8 @@ function updLights(){for(let i=0;i<=N;i++)for(let j=0;j<=N;j++)for(let q=0;q<4;q
 // ---------- VEICOLI: MATERIALI E MODELLI ----------
 const cylG=new THREE.CylinderGeometry(.35,.35,.25,14).rotateZ(Math.PI/2),rimG=new THREE.CylinderGeometry(.21,.21,.3,10).rotateZ(Math.PI/2),rimM=stdMat(0xb8bcc4,{metalness:.8,roughness:.3}),awG=new THREE.CylinderGeometry(.5,.5,.4,14).rotateZ(Math.PI/2);
 function bx(p,mat,sx,sy,sz,x,y,z,sh){const m=new THREE.Mesh(boxG,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=sh!==false;p.add(m);return m}
-const glassM=envMat(stdMat(0x557c96,{roughness:.24,metalness:.12}),.25),tyreM=stdMat(0x252629,{roughness:.9,metalness:0}),darkM=stdMat(0x34383b,{roughness:.75,metalness:.05}),burntM=stdMat(0x1c1c1e,{roughness:1,metalness:0});
-const glassT=envMat(new THREE.MeshStandardMaterial({color:0x7ca9c8,roughness:.2,metalness:.12,transparent:true,opacity:.58}),.2);
+const glassM=envMat(stdMat(0x7daac3,{roughness:.3,metalness:.04}),.08),tyreM=stdMat(0x34363a,{roughness:.9,metalness:0}),darkM=stdMat(0x484b4f,{roughness:.75,metalness:.02}),burntM=stdMat(0x1c1c1e,{roughness:1,metalness:0});
+const glassT=envMat(new THREE.MeshStandardMaterial({color:0x9ac4df,roughness:.3,metalness:.04,transparent:true,opacity:.58}),.08);
 const seatM=stdMat(0x2a2a2e,{roughness:.9,metalness:0}),dashM=stdMat(0x1a1a1e,{roughness:.8,metalness:0}),steerG=new THREE.CylinderGeometry(.17,.17,.03,12);
 const headM=new THREE.MeshBasicMaterial({color:0xfff2c0}),plateM=stdMat(0xeeeeee),hzM=new THREE.MeshBasicMaterial({color:0xffa020}),blueM=stdMat(0x1a3a9a,{roughness:.5});
 const plateTx=new THREE.MeshBasicMaterial({map:canvasTex(128,32,c=>{c.fillStyle='#f2f2ee';c.fillRect(0,0,128,32);c.fillStyle='#1a3a9a';c.fillRect(0,0,14,32);c.fillStyle='#111';c.font='bold 22px monospace';c.textAlign='center';c.fillText('GT 481 AB',72,24)})}),plateG=new THREE.PlaneGeometry(.52,.13);
@@ -492,7 +492,7 @@ function makeHeli(col,pol){const g=new THREE.Group(),m=envMat(stdMat(col,{metaln
   pr=bx(g,new THREE.MeshBasicMaterial({color:0xff2020}),.35,.15,.35,-.3,2.0,1.2,false);pb=bx(g,new THREE.MeshBasicMaterial({color:0x2050ff}),.35,.15,.35,.3,2.0,1.2,false)}
  g.userData={rot,trot,disc,strobe,sl,pr,pb};scene.add(g);return g}
 // tutti gli elicotteri a terra o in volo (il tuo e quelli delle basi)
-const HELIS=[];
+const HELIS=[],JETS=[];
 function makeHeliObj(mil,x,y,z,col){const h={mesh:makeHeli(col||0xc8c8d0,false),x,y,z,ang:0,vx:0,vy:0,vz:0,hp:100,rpm:0,pt:0,rl:0,dead:false,mil:!!mil,stolen:false};HELIS.push(h);return h}
 const HAIR=[0x1a1410,0x4a3020,0x8a6a3a,0xc8b070,0x777777];
 const PHONEM=new THREE.MeshBasicMaterial({color:0x66ccff});
@@ -573,7 +573,7 @@ const GATORS=[];
   g.position.set(x,-.45,z);const a=rf(0,6.28);g.rotation.y=a;scene.add(g);GATORS.push({g,x,z,a,t:rf(1,4)});n++}}
 { // campagna
  const tr=[],trT=[],hay=[],fencePost=[],fenceRail=[];
- const FARMS=[[590,90],[730,330],[650,440],[960,100],[960,450],[-150,60],[-130,450],[-540,70],[-520,430]];
+ const FARMS=[[960,100],[960,450],[-150,60],[-130,450],[-540,70],[-520,430]];
  const wallM=stdMat(0xe8dcc0,{roughness:.9,metalness:0}),barnM=stdMat(0x9a2a22,{roughness:.9,metalness:0}),roofM=stdMat(0x7a3a28,{roughness:.9}),roofD=stdMat(0x3a3a40,{roughness:.9}),winM=stdMat(0x1a2430,{roughness:.2,metalness:.4}),siloM=stdMat(0xb8bcc2,{roughness:.5,metalness:.5});
  const pyr=(w,d,h,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(1,1,4).rotateY(Math.PI/4),mat);m.scale.set(w/1.414,h,d/1.414);m.position.set(x,y+h/2,z);m.castShadow=true;scene.add(m)};
  FARMS.forEach(([fx,fz],k)=>{const y0=terrainH(fx,fz);
@@ -733,7 +733,7 @@ CITIES.forEach(buildCity);
    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,10).rotateZ(Math.PI/2),tyreM);wheel.position.set(s*1.7,.18,-2.5);g.add(wheel)}
   const noseGear=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.65,8),darkM);noseGear.position.set(0,.42,6.3);g.add(noseGear);
   const noseWheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.15,10).rotateZ(Math.PI/2),tyreM);noseWheel.position.set(0,.15,6.3);g.add(noseWheel);
-  g.rotation.y=Math.PI;scene.add(g);addCol(x-11,z-11,x+11,z+11,3)}
+  g.rotation.y=Math.PI;scene.add(g);JETS.push({mesh:g,x,y:.08,z,homeX:x,homeZ:z,ang:Math.PI,vx:0,vy:0,vz:0,speed:0,hp:220,jet:true,stolen:false,destroyed:false})}
  parkedJet(cx-39,cz-50,0x2366a8);parkedJet(cx+12,cz-50,0xc33a32);parkedJet(cx+45,cz+64,0x278257);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(18,4),new THREE.MeshBasicMaterial({map:canvasTex(512,110,c=>{c.fillStyle='#174b96';c.fillRect(0,0,512,110);c.fillStyle='#fff';c.font='bold 58px monospace';c.textAlign='center';c.fillText('AEROPORTO',256,78)})}));sg.position.set(AIRPORT.x0+2,8,AIRPORT.z0+70);sg.rotation.y=-Math.PI/2;scene.add(sg);
  SPOTS.push({x:cx,z:cz,col:'#174b96',ch:'A'});
@@ -920,7 +920,12 @@ function throwExp(w){const gr=w===4,rk=w===5,v=G.car||G.fly;G.ammo[w]--;G.cd=rk?
  scene.add(m);const sp=rk?42:gr?19:15,sx=Math.sin(cam.yaw),sz=Math.cos(cam.yaw);
  const ox=v?v.x+sx*3.2:G.x+sx*.6,oy=v?(G.fly?v.y-.3:(v.y||0)+1.6):G.y+1.5,oz=v?v.z+sz*3.2:G.z+sz*.6,ivx=v?(v.vx||0):0,ivz=v?(v.vz||0):0,ivy=G.fly?G.fly.vy:0;
  dyn.push({m,x:ox,y:oy,z:oz,vx:dir.x*sp+ivx,vy:dir.y*sp+(rk?0:4)+ivy,vz:dir.z*sp+ivz,t:rk?5:gr?1.6:3,g:gr,r:rk,st:null,fz:0});bang(.1,.1,3000)}
-function tankFire(c){if(G.cd>0)return;G.cd=1.3;rumore=4;crime(.6);G.aimT=1;
+function fireHomingMissile(c,target){const m=new THREE.Group();m.add(new THREE.Mesh(rktG,rktM));scene.add(m);
+ const dx=target.x-c.x,dy=target.y-(c.y+2.7),dz=target.z-c.z,d=Math.hypot(dx,dy,dz)||1,speed=46,ox=c.x+dx/d*4,oy=c.y+2.7,oz=c.z+dz/d*4;
+ dyn.push({m,x:ox,y:oy,z:oz,vx:dx/d*speed,vy:dy/d*speed,vz:dz/d*speed,t:7,g:false,r:true,seek:target,fz:0});
+ c.seekCd=2.4;rumore=3;crime(.04);mfl.position.set(ox,oy,oz);mfl.intensity=2;bang(.2,.15,900)}
+function nearestEnemyHeli(c,range=260){let target=null,best=range;for(const h of phelis){const d=Math.hypot(h.x-c.x,h.y-(c.y+2.7),h.z-c.z);if(h.hp>0&&d<best){best=d;target=h}}return target}
+function tankFire(c){if(G.cd>0)return;const target=nearestEnemyHeli(c);if(target){G.cd=.6;fireHomingMissile(c,target);return}G.cd=1.3;rumore=4;crime(.6);G.aimT=1;
  const dir=new THREE.Vector3();camera.getWorldDirection(dir);const m=new THREE.Group();m.add(new THREE.Mesh(rktG,rktM));scene.add(m);
  const hl=Math.hypot(dir.x,dir.z)||1,ox=c.x+dir.x/hl*4.6,oy=c.y+2.5,oz=c.z+dir.z/hl*4.6;
  dyn.push({m,x:ox,y:oy,z:oz,vx:dir.x*60,vy:dir.y*60,vz:dir.z*60,t:5,g:false,r:true,st:null,fz:0});
@@ -1024,12 +1029,14 @@ function exitCar(){const c=G.car;if(!c)return;let x,z;
  if(c.kind==='boat'){x=c.x<(RX0+RX1)/2?RX0-1.6:RX1+1.6;z=c.z}else for(const s of[1,-1]){const off=armored(c)?3.4:2.2;x=c.x-Math.cos(c.ang)*s*off;z=c.z+Math.sin(c.ang)*s*off;if(!push(x,z,.3))break}
  G.x=x;G.z=z;G.y=groundH(x,z);G.vy=0;G.car=null;c.modo='fis'}
 const nearHeli=()=>HELIS.find(q=>!q.dead&&Math.hypot(q.x-G.x,q.z-G.z)<6&&Math.abs(q.y-G.y)<4);
+const nearJet=()=>JETS.find(q=>!q.destroyed&&Math.hypot(q.x-G.x,q.z-G.z)<15&&Math.abs(q.y-G.y)<5);
 function toggleCar(){if(G.fcd>0||fine||G.inside||G.ride)return;G.fcd=.4;
  if(G.plat){if(G.plat.veh){const v=G.plat.veh;G.plat=null;v.modo='player';v.blk=false;G.car=v;applyTune(v)}return}
- if(G.fly){exitHeli();return}
+ if(G.fly){if(G.fly.jet)exitJet();else exitHeli();return}
  if(G.car){exitCar();return}
  const h=nearHeli();
  if(h){if(h.mil&&!h.stolen){h.stolen=true;crime(1.2);msg('Hai rubato un elicottero militare!',3)}else msg('Elicottero: Spazio sali · C scendi · E turbo · click spara',3);G.fly=h;G.roof=false;return}
+ const jet=nearJet();if(jet){jet.stolen=true;G.fly=jet;G.roof=false;setStars(Math.max(1,G.stars));crime(.7);msg('Jet rubato! W accelera · A/D sterzano · Spazio decolla · C scende · Q esci a terra',4);return}
  let c=null,bd=5;for(const o of cars){if(o.wreck||o.fire>0)continue;const d=Math.hypot(o.x-G.x,o.z-G.z);if(d<bd){bd=d;c=o}}if(!c)return;
  if(c.modo==='ai'){if(c.vel>6){msg('Troppo veloce per rubarla!',2);return}crime(.4);
   const m=makePed(MAGL[rnd(8)],PELLI[rnd(4)],PANT[rnd(4)],false),px=c.x-Math.cos(c.ang)*2,pz=c.z+Math.sin(c.ang)*2;
@@ -1041,8 +1048,11 @@ function exitHeli(){const h=G.fly,inT=Math.abs(h.x-PAD.x)<17&&Math.abs(h.z-PAD.z
  if(inT&&h.y<ROOF_Y+3){G.roof=true;G.x=cl(h.x-5,PAD.x-15,PAD.x+15);G.z=h.z;G.y=ROOF_Y;G.fly=null;h.vx=h.vz=h.vy=0;h.y=ROOF_Y+.3}
  else if(!inT&&h.y<groundH(h.x,h.z)+3){G.x=h.x+4;G.z=h.z;G.y=groundH(G.x,G.z);G.fly=null;h.vx=h.vz=h.vy=0}
  else msg('Atterra prima di scendere',2)}
-function heliExplode(h){const pl=G.fly===h;if(pl){G.fly=null;G.hp=0;G.imm=0;G.heliDeath=true}boom(h.x,h.z,1,false,null,Math.max(h.y,1));scene.remove(h.mesh);const i=HELIS.indexOf(h);if(i>=0)HELIS.splice(i,1);if(G.heli===h)G.heli=null}
-function ejectHeli(){const h=G.fly;G.fly=null;G.x=h.x;G.z=h.z;G.y=h.y+1;G.vy=-1;G.chute=true;G.roof=false;h.dead=true;h.vy=0;G.imm=1;msg("Paracadute aperto! Atterra lontano dall'elicottero",3.5)}
+function exitJet(){const h=G.fly;if(Math.hypot(h.vx,h.vz)>3||h.y>groundH(h.x,h.z)+3){msg('Rallenta e atterra prima di scendere dal jet',2);return}
+ const x=h.x+Math.sin(h.ang)*8,z=h.z+Math.cos(h.ang)*8;if(push(x,z,.4)){msg('Non c’è spazio per scendere qui',2);return}
+ G.fly=null;G.x=x;G.z=z;G.y=groundH(x,z);G.vy=0;h.vx=h.vz=h.vy=h.speed=0;msg('Sei sceso dal jet',2)}
+function heliExplode(h){const pl=G.fly===h;if(pl){G.fly=null;G.hp=0;G.imm=0;G.heliDeath=true}boom(h.x,h.z,1,false,null,Math.max(h.y,1));scene.remove(h.mesh);const i=HELIS.indexOf(h);if(i>=0)HELIS.splice(i,1);const ji=JETS.indexOf(h);if(ji>=0)JETS.splice(ji,1);if(G.heli===h)G.heli=null}
+function ejectHeli(){const h=G.fly;G.fly=null;G.x=h.x;G.z=h.z;G.y=h.y+1;G.vy=-1;G.chute=true;G.roof=false;if(h.jet){h.vx=h.vz=h.vy=h.speed=0}else{h.dead=true;h.vy=0}G.imm=1;msg("Paracadute aperto! Atterra lontano dal velivolo",3.5)}
 function airborne(){if(G.car||G.fly||G.inside||fine)return false;const gh=G.roof?ROOF_Y:G.plat?G.plat.top:groundH(G.x,G.z);return G.y-gh>5&&G.vy<-3}
 function openChute(){G.chute=true;G.vy=Math.max(G.vy,-4);msg('Paracadute aperto!',2)}
 function flyHeli(h,dt,W,S_,A,D){const fw=(W?1:0)-(S_?1:0),st=(D?1:0)-(A?1:0),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),mx=sy*fw-cy*st,mz=cy*fw+sy*st,n=Math.hypot(mx,mz),sp=keys.has('KeyE')?38:26;
@@ -1053,6 +1063,21 @@ function flyHeli(h,dt,W,S_,A,D){const fw=(W?1:0)-(S_?1:0),st=(D?1:0)-(A?1:0),sy=
  if(hitCol(nx,ny,nz)){h.hp-=cl(spd-6,0,40)*1.2;nx=h.x;nz=h.z;h.vx=h.vz=0}
  if(ny<gm){if(h.vy<-8)h.hp-=(-h.vy-8)*5;ny=gm;if(h.vy<0)h.vy=0}
  h.x=cl(nx,WMIN+8,WMAX-8);h.z=cl(nz,WMIN+8,WMAX-8);h.y=Math.min(ny,230);if(n>.1)h.ang+=angd(Math.atan2(h.vx,h.vz),h.ang)*Math.min(1,3*dt);G.x=h.x;G.z=h.z;G.y=h.y}
+function flyJet(h,dt,W,S_,A,D){
+ const steering=(D?1:0)-(A?1:0),speed=Math.hypot(h.vx,h.vz),accel=W?20:S_?-26:-2.2;
+ h.speed=cl((h.speed||0)+accel*dt,0,keys.has('KeyE')?78:62);
+ if(speed>2)h.ang+=steering*cl(speed/26,0,1)*.52*dt;
+ const forwardX=Math.sin(h.ang),forwardZ=Math.cos(h.ang),target=h.speed;
+ h.vx+=(forwardX*target-h.vx)*Math.min(1,1.3*dt);h.vz+=(forwardZ*target-h.vz)*Math.min(1,1.3*dt);
+ const lift=h.speed>29?Math.min(9,(h.speed-29)*.32):0,vertical=(keys.has('Space')?11:keys.has('KeyC')?-11:lift);
+ h.vy+=(vertical-h.vy)*Math.min(1,1.4*dt);
+ let nx=cl(h.x+h.vx*dt,WMIN+10,WMAX-10),nz=cl(h.z+h.vz*dt,WMIN+10,WMAX-10),ny=h.y+h.vy*dt;
+ const floor=groundH(nx,nz)+.75;
+ if(hitCol(nx,Math.max(ny,1),nz)){h.hp-=Math.max(1,speed*.08);nx=h.x;nz=h.z;h.vx*=.25;h.vz*=.25}
+ if(ny<floor){if(h.vy<-8)h.hp-=(-h.vy-8)*3;ny=floor;h.vy=0}
+ h.x=nx;h.z=nz;h.y=Math.min(ny,190);G.x=h.x;G.z=h.z;G.y=h.y;
+ h.mesh.rotation.y=h.ang;h.mesh.rotation.x=cl(-h.vy*.012,-.24,.24);h.mesh.rotation.z=-steering*cl(speed/35,0,1)*.35;
+}
 function animHeli(h,dt,active){h.rpm+=((active?1:0)-h.rpm)*Math.min(1,(active?1.2:.35)*dt);const u=h.mesh.userData;u.rot.rotation.y+=dt*h.rpm*42;u.trot.rotation.x+=dt*h.rpm*70;u.disc.material.opacity=.17*sst(.45,.9,h.rpm);u.strobe.visible=Math.floor(T*2)%2===0;
  if(u.sl)u.sl.visible=(isNight()||weather.cur>.5)&&h.rpm>.5;if(u.pr){const f=Math.floor(T*6)%2===0;u.pr.visible=f;u.pb.visible=!f}
  const sn=Math.sin(h.ang),cs=Math.cos(h.ang),vf=h.vx*sn+h.vz*cs,vl=h.vx*cs-h.vz*sn;
@@ -1173,7 +1198,7 @@ function shoot(){
  for(const p of peds)if(!p.dead&&!p.cop&&!p.bg&&!p.guard&&Math.hypot(p.x-px,p.z-pz)<22&&p.fuga<=0){p.fuga=4;p.ang=Math.atan2(p.x-px,p.z-pz)+rf(-.6,.6)}
  if(!G.ammo[G.w])reload()}
 function respawn(){const wasted=fine==='WASTED';G.ride=null;G.sc=null;G.rob=null;G.six=null;G.heat=false;G.roof=false;G.plat=null;G.chute=false;G.armor=0;fadeEl.style.opacity=0;
- if(G.fly){const h=G.fly;G.fly=null;if(h===G.heli){h.x=PAD.x;h.z=PAD.z;h.y=ROOF_Y+.3}h.vx=h.vy=h.vz=0}
+ if(G.fly){const h=G.fly;G.fly=null;if(h===G.heli){h.x=PAD.x;h.z=PAD.z;h.y=ROOF_Y+.3}else if(h.jet){h.x=h.homeX;h.z=h.homeZ;h.y=.08;h.ang=Math.PI;h.hp=220;h.mesh.rotation.set(0,Math.PI,0)}h.vx=h.vy=h.vz=h.speed=0}
  if(G.car)exitCar();if(G.inside)exitB();
  const pen=wasted?G.money:(G.lawyer?Math.min(G.money,150):Math.floor(G.money/2));G.money-=pen;
  if(HOME){G.x=HOME.x;G.z=HOME.z;G.ang=HOME.ang;cam.yaw=HOME.ang}else{G.x=90;G.z=91}
@@ -1251,7 +1276,7 @@ function update(dt){T+=dt;CT=(CT+dt)%1500;hour=hourOf(CT);
  const W=keys.has('KeyW')||keys.has('ArrowUp'),S_=keys.has('KeyS')||keys.has('ArrowDown'),A=keys.has('KeyA')||keys.has('ArrowLeft'),D=keys.has('KeyD')||keys.has('ArrowRight');
  const wp=ARMI[G.w];if(!fine&&!G.ride&&mouseDown&&(wp.auto||clicked||vehAuto()))shoot();clicked=false;
  const car=G.car;
- if(G.fly&&!fine){flyHeli(G.fly,dt,W,S_,A,D);if(G.fly.hp<=0)heliExplode(G.fly)}
+ if(G.fly&&!fine){if(G.fly.jet)flyJet(G.fly,dt,W,S_,A,D);else flyHeli(G.fly,dt,W,S_,A,D);if(G.fly.hp<=0)heliExplode(G.fly)}
  if(!car&&!fine&&!G.ride&&!G.fly){const fw=(W?1:0)-(S_?1:0),st=(D?1:0)-(A?1:0),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=sy*fw-cy*st,mz=cy*fw+sy*st;const n=Math.hypot(mx,mz),v=G.chute?7:(keys.has('KeyE')||keys.has('ShiftLeft'))?6.5:3.4;
   if(G.inside){if(n){G.rx=cl(G.rx+mx/n*v*dt,G.room.x-8.2,G.room.x+8.2);G.rz=cl(G.rz+mz/n*v*dt,G.room.z-3.8,G.room.z+6.2);G.walk+=v*dt*2.4}G.ang+=angd(n?Math.atan2(mx,mz):G.ang,G.ang)*Math.min(1,12*dt)}
   else{
@@ -1275,7 +1300,7 @@ function update(dt){T+=dt;CT=(CT+dt)%1500;hour=hourOf(CT);
    else if(Math.abs(c.vx)+Math.abs(c.vz)>.05){physCar(c,0,0,true,dt);imp=wallCar(c)}
    if(c.kind==='boat'){c.x=cl(c.x,RX0+1.5,RX1-1.5);c.z=cl(c.z,WMIN+10,WMAX-10);if(Math.hypot(c.vx,c.vz)>3&&Math.random()<.6)emit(c.x-Math.sin(c.ang)*3,-.7,c.z-Math.cos(c.ang)*3,rf(-1,1),rf(.5,1.5),rf(-1,1),.6,.5,0xe8f4ff,1.2,0)}
    else{c.x=cl(c.x,WMIN+6,WMAX-6);c.z=cl(c.z,WMIN+6,WMAX-6);
-    if(c.y<-.7){c.hp-=20*dt;c.vx*=Math.max(0,1-1.5*dt);c.vz*=Math.max(0,1-1.5*dt);if(c===car&&msgT<=0)msg("L'auto è in acqua!",1.5)}
+    if(c.y<-.7&&c.kind!=='tank'){c.hp-=20*dt;c.vx*=Math.max(0,1-1.5*dt);c.vz*=Math.max(0,1-1.5*dt);if(c===car&&msgT<=0)msg("L'auto è in acqua!",1.5)}
     else if(c.z>EXT+20&&dHwy(c.x,c.z)>11){c.vx*=Math.max(0,1-1.4*dt);c.vz*=Math.max(0,1-1.4*dt)}}
    if(c.van&&c.modo==='ai'&&c.a===c.bank.a&&c.b===c.bank.b){removeCar(c);continue}
    if(imp>3){c.hp-=(imp-3)*3;if(c===car){cam.shake=Math.max(cam.shake,Math.min(.5,imp*.03));bang(.4,.3,300)}}
@@ -1299,7 +1324,9 @@ function update(dt){T+=dt;CT=(CT+dt)%1500;hour=hourOf(CT);
     c.tl.color.setHex((af<-2||(c===car&&S_))?0xff2020:0x661010)}
    if(c.kind!=='boat'&&c.kind!=='furgone'&&!armored(c)){const dc=Math.hypot(c.x-camera.position.x,c.z-camera.position.z);if(dc<42&&!c.detail)buildDetail(c);else if(dc>80&&c.detail){c.mesh.remove(c.detail);c.detail=null;c.drv=null}
     if(c.drv)c.drv.visible=(c.modo==='ai'||c.modo==='pol'||c===car)}}
-  if(c.kind==='boat')c.y=-.85+Math.sin(T*2+c.x)*.05;else c.y+=((c.ty!=null?c.ty:groundH(c.x,c.z))-c.y)*Math.min(1,10*dt);
+  if(c.kind==='boat')c.y=-.85+Math.sin(T*2+c.x)*.05;
+  else if(c.kind==='tank'&&groundH(c.x,c.z)<-.7)c.y+=(waterY(c.x,c.z)+.15-c.y)*Math.min(1,4*dt);
+  else c.y+=((c.ty!=null?c.ty:groundH(c.x,c.z))-c.y)*Math.min(1,10*dt);
   c.mesh.position.set(c.x,c.y,c.z);c.mesh.rotation.y=c.ang;
   if(c.lr){const f=Math.floor(T*6)%2,on=(c.modo==='pol'||c.blk)&&!c.wreck;c.lr.visible=on&&!!f;c.lb.visible=on&&!f}}
  for(let i=0;i<cars.length;i++){const a=cars[i];for(let j=i+1;j<cars.length;j++){const b=cars[j];if(Math.abs(a.x-b.x)<5&&Math.abs(a.z-b.z)<5)urto(a,b)}}
@@ -1309,6 +1336,7 @@ function update(dt){T+=dt;CT=(CT+dt)%1500;hour=hourOf(CT);
    if(h.y<=groundH(h.x,h.z)+.5||hitCol(h.x,h.y,h.z)){boom(h.x,h.z,1,false,null,Math.max(h.y,1));scene.remove(h.mesh);HELIS.splice(i,1);if(G.heli===h)G.heli=null;continue}}
   else{if(h===G.heli&&G.fly!==h&&h.y<ROOF_Y+2&&Math.abs(h.x-PAD.x)<17)h.hp=Math.min(100,h.hp+8*dt);animHeli(h,dt,G.fly===h)}
   h.mesh.position.set(h.x,h.y,h.z);h.mesh.rotation.y=h.ang}
+ for(const j of JETS){j.mesh.position.set(j.x,j.y,j.z);if(G.fly!==j){j.mesh.rotation.y=j.ang;j.mesh.rotation.x=j.mesh.rotation.z=0}}
  // elicotteri della polizia (a 6 stelle: esattamente 3, mai di piu')
  {if(G.six){if(G.six.spawned<3&&phelis.length<3&&spHeli<=0){spHeli=5;spawnPHeli();G.six.spawned++}}
   else{let want=G.stars>=4?2:G.stars>=3?1:0;if(G.fly&&G.stars>=2)want=Math.max(want,1);if(G.stars>0&&phelis.length<want&&spHeli<=0){spHeli=8;spawnPHeli()}}
@@ -1326,7 +1354,12 @@ function update(dt){T+=dt;CT=(CT+dt)%1500;hour=hourOf(CT);
    d.x=nx;d.y=ny;d.z=nz;if(d.r){d.m.lookAt(d.x+d.vx,d.y+d.vy,d.z+d.vz);emit(d.x,d.y,d.z,rf(-.3,.3),rf(-.3,.3),rf(-.3,.3),.5,.35,0xaaaaaa,1,0)}else if(Math.abs(d.vy)+Math.hypot(d.vx,d.vz)>1)d.m.rotation.x+=9*dt;
    for(const c of cars){if(c===G.car||c.wreck||c.kind==='boat'||Math.abs(c.x-nx)>3||Math.abs(c.z-nz)>3)continue;const dx=nx-c.x,dz=nz-c.z,f=dx*Math.sin(c.ang)+dz*Math.cos(c.ang),s=-dx*Math.cos(c.ang)+dz*Math.sin(c.ang);
     if(Math.abs(f)<2.2&&Math.abs(s)<.95&&ny<c.y+1.6&&ny>c.y+.2){d.st=c;d.f=f;d.s=s;d.h=ny-c.y;hit=true;if(!d.g&&!d.en&&c.kind==='polizia'){setStars(4);msg('Esplosivo su una volante! Ricercato: 4 stelle',3)}if(c.van&&!c.crim&&!d.en){c.crim=true;crime(1)}break}}
-   if(d.r)for(const h of phelis)if(Math.hypot(h.x-nx,h.y-ny,h.z-nz)<4)hit=true;
+   if(d.seek&&d.seek.hp>0){
+    const tx=d.seek.x-nx,ty=d.seek.y-ny,tz=d.seek.z-nz,td=Math.hypot(tx,ty,tz);
+    if(td<5){d.seek.hp-=100;hit=true;d.t=0}
+    else{const speed=Math.max(42,Math.hypot(d.vx,d.vy,d.vz)),blend=Math.min(1,3.2*dt);d.vx+=(tx/td*speed-d.vx)*blend;d.vy+=(ty/td*speed-d.vy)*blend;d.vz+=(tz/td*speed-d.vz)*blend}
+   }
+   if(d.r)for(const h of phelis)if(Math.hypot(h.x-nx,h.y-ny,h.z-nz)<4){if(h.hp>0)h.hp-=d.seek===h?100:60;hit=true}
    if(d.g||d.r){for(const p of peds)if(!p.dead&&!p.bg&&Math.abs(p.x-nx)<.8&&Math.abs(p.z-nz)<.8&&ny<groundH(p.x,p.z)+2){hit=true;break}if(hit)d.t=0}}
   d.m.position.set(d.x,d.y,d.z);
   if(!d.g&&!d.r){d.fz-=dt;if(d.fz<=0){d.fz=.06;emit(d.x,d.y+.25,d.z,rf(-.6,.6),rf(1,2.2),rf(-.6,.6),.35,.1,0xffa030,0,0)}}
@@ -1415,7 +1448,8 @@ function addonUpdate(dt){const car=G.car;
  for(const c of cars)if(armored(c)&&!c.wreck){const t=c.mesh.userData.turret;if(!t)continue;let ta=null;
   if(c===car||(G.plat&&G.plat.veh===c))ta=angd(cam.yaw,c.ang);
   else if(c.modo==='pol')ta=angd(Math.atan2(G.x-c.x,G.z-c.z),c.ang);
-  if(ta!==null)t.rotation.y+=angd(ta,t.rotation.y)*Math.min(1,6*dt);else t.rotation.y*=Math.max(0,1-3*dt)}
+  if(ta!==null)t.rotation.y+=angd(ta,t.rotation.y)*Math.min(1,6*dt);else t.rotation.y*=Math.max(0,1-3*dt);
+  if(c.kind==='tank'&&(c===car||(G.plat&&G.plat.veh===c))){c.seekCd=Math.max(0,(c.seekCd||0)-dt);if(c.seekCd<=0){const h=nearestEnemyHeli(c);if(h)fireHomingMissile(c,h)}}}
  // furto e schiacciamento
  if(car&&armored(car)){
   if(!car.stolen){car.stolen=true;setStars(car.kind==='tank'?3:2);msg('Hai rubato un '+(car.kind==='tank'?'carro armato':'blindato')+'! Click per sparare',4)}
@@ -1468,7 +1502,7 @@ function skyUpdate(dt){const a=sunAngle(hour),el=Math.sin(a),day=cl((el+.12)/.5,
  skyU.moonD.value.set(-Math.cos(a),-el,.3).normalize();skyU.moonI.value=cl(1-day*1.5,0,1)*(1-g*.9);
  hemi.intensity=(.2+.65*day)*(1-.3*g)+ltn*1.5;sun.intensity=(.1+1.05*day)*(1-.65*g);
  const gy=G.fly?G.fly.y:G.roof?ROOF_Y:G.plat?G.plat.top:G.y;sun.position.set(G.x+Math.cos(a)*90,gy+30+Math.max(el,.1)*90,G.z+30);sun.target.position.set(G.x,gy,G.z);
- const night=Math.max(0,1-day-.1)+g*.15*day;for(const m of allWall)m.emissiveIntensity=night*1.3;bulbMat.color.setHex(night>.2?0xffe9a8:0x777777);
+ const night=Math.max(0,1-day-.1)+g*.15*day;for(const m of allWall)m.emissiveIntensity=.14+night*1.3;bulbMat.color.setHex(night>.2?0xffe9a8:0x777777);
  NEONM.color.setScalar(.15+.85*cl(night*1.4,0,1));
  haloM.opacity=cl(night*1.1,0,.9);starM.opacity=cl((1-day-.1)*1.2,0,1)*(1-g);window.flies.material.opacity=cl(night*1.2,0,.9)*(.6+.4*Math.sin(T*3));
  const dayF=.12+.88*day;for(const m of envMats)m.envMapIntensity=m.userData.ek*dayF;
@@ -1479,7 +1513,7 @@ function skyUpdate(dt){const a=sunAngle(hour),el=Math.sin(a),day=cl((el+.12)/.5,
  clouds.position.x=camera.position.x;clouds.position.z=camera.position.z;cloudU.off.value+=dt*.004;
  cloudU.col.value.copy(WH).lerp(DU,dus*.7).multiplyScalar((.18+.82*day)*(1-.45*g));cloudU.op.value=cl(.35+.5*day+g*.4,0,.95);
  spot.intensity=(G.car&&!G.inside)?cl(night+g*.4,0,1)*2.2:0;
- renderer.toneMappingExposure=1.25+.4*(1-day)*(1-g*.6);
+ renderer.toneMappingExposure=1.45+.35*(1-day)*(1-g*.6);
  sky.position.copy(camera.position);stars.position.copy(camera.position)}
 // correzione colori e bagliore del sole
 const _sd=new THREE.Vector3(),_fw=new THREE.Vector3(),_pj=new THREE.Vector3();
@@ -1569,21 +1603,22 @@ function hud(){$('money').textContent='$ '+G.money+'   🏦 $'+G.bank;$('hp').st
  $('arrb').style.display=G.arr>0?'block':'none';$('arr').style.width=Math.min(100,G.arr*100)+'%';
  $('prog').style.display=G.rob?'block':'none';if(G.rob)$('progf').style.width=Math.min(100,G.rob.t/G.rob.R.t*100)+'%';
  const w=ARMI[G.w];$('weapon').textContent=(G.w>=3&&G.w<=5)?w.n+'  x'+G.ammo[G.w]:(G.ric>0?'RICARICA...':w.n+'  '+G.ammo[G.w]+'/'+w.mag);
- $('speed').textContent=G.fly?'ELICOTTERO  |  QUOTA '+Math.round(G.fly.y)+' m  |  DANNI '+Math.round(100-Math.max(0,G.fly.hp))+'%':G.chute?'PARACADUTE  |  QUOTA '+Math.max(0,Math.round(G.y-groundH(G.x,G.z)))+' m':G.plat?(G.plat.veh?'TORRETTA  |  '+(KN[G.plat.veh.kind]||'').toUpperCase()+' '+Math.max(0,Math.round(G.plat.veh.hp/G.plat.veh.maxhp*100))+'%':'TORRE  |  QUOTA '+Math.round(G.plat.top)+' m'):G.car?Math.round(Math.hypot(G.car.vx,G.car.vz)*3.6)+' km/h  |  '+(KN[G.car.kind]||'BARCA').toUpperCase()+' '+Math.max(0,Math.round(G.car.hp/G.car.maxhp*100))+'%':'';
+ $('speed').textContent=G.fly?(G.fly.jet?'JET  |  '+Math.round(Math.hypot(G.fly.vx,G.fly.vz)*3.6)+' km/h':'ELICOTTERO')+'  |  QUOTA '+Math.round(G.fly.y)+' m  |  DANNI '+Math.round(100-Math.max(0,G.fly.hp))+'%':G.chute?'PARACADUTE  |  QUOTA '+Math.max(0,Math.round(G.y-groundH(G.x,G.z)))+' m':G.plat?(G.plat.veh?'TORRETTA  |  '+(KN[G.plat.veh.kind]||'').toUpperCase()+' '+Math.max(0,Math.round(G.plat.veh.hp/G.plat.veh.maxhp*100))+'%':'TORRE  |  QUOTA '+Math.round(G.plat.top)+' m'):G.car?Math.round(Math.hypot(G.car.vx,G.car.vz)*3.6)+' km/h  |  '+(KN[G.car.kind]||'BARCA').toUpperCase()+' '+Math.max(0,Math.round(G.car.hp/G.car.maxhp*100))+'%':'';
  $('cross').style.display=G.inside?'none':'block';$('msg').style.opacity=msgT>0?1:0;
  $('hurt').style.opacity=Math.max(flashT/.3*.9,(G.hp<30||(G.fly&&G.fly.hp<=40))&&!fine?.3+.2*Math.sin(T*6):0);
  let pr='';if(!fine&&!G.ride){
   if(G.fly&&G.fly.hp<=40)pr=Math.floor(T*4)%2?'⚠ F: PARACADUTE! ⚠':'F: PARACADUTE!';
   else if(G.inside){const t=G.inside.type;pr=ROB[t]?(G.rob?'Resta dentro...':'X: rapina · F: esci'):t==='casa'?'X: dormi · F: esci':'F: esci'}
-  else if(G.fly)pr='Spazio: sali · C: scendi · E: turbo · click: spara · Q: scendi (atterra prima)';
+  else if(G.fly)pr=G.fly.jet?'W/S: accelera · A/D: sterza · Spazio: decolla · C: scendi · Q: esci a terra':'Spazio: sali · C: scendi · E: turbo · click: spara · Q: scendi (atterra prima)';
   else if(G.chute)pr='WASD: dirigi il paracadute';
   else if(airborne())pr='F: apri il paracadute';
-  else if(G.car){const c=G.car,gd=GARAGES.find(d=>Math.hypot(d.x-c.x,d.z-c.z)<9),dl=DEALERS.find(d=>Math.hypot(d.x-c.x,d.z-c.z)<7);if(gd&&PREZZO[c.kind])pr='F: parcheggia in garage';else if(dl&&PREZZO[c.kind])pr="Fermati qui per vendere l'auto (~$"+Math.round((PREZZO[c.kind]||450)*cl(c.hp/c.maxhp,.15,1))+')';else if(c.kind==='tank')pr='Click: cannone · le recinzioni cedono, le auto si schiacciano';else if(c.kind==='apc')pr='Tieni premuto click: mitragliatrice · le recinzioni cedono'}
-  else if(G.plat)pr=G.plat.veh?'Click: spara · Q: guida · F: scendi':'F: scendi dalla torre · click: spara';
+  else if(G.car){const c=G.car,gd=GARAGES.find(d=>Math.hypot(d.x-c.x,d.z-c.z)<9),dl=DEALERS.find(d=>Math.hypot(d.x-G.x,d.z-G.z)<7);if(gd&&PREZZO[c.kind])pr='F: parcheggia in garage';else if(dl&&PREZZO[c.kind])pr="Fermati qui per vendere l'auto (~$"+Math.round((PREZZO[c.kind]||450)*cl(c.hp/c.maxhp,.15,1))+')';else if(c.kind==='tank')pr='Missili anti-elicottero automatici · click: aggancio automatico · carro anfibio';else if(c.kind==='apc')pr='Tieni premuto click: mitragliatrice · le recinzioni cedono'}
+  else if(G.plat)pr=G.plat.veh?(G.plat.veh.kind==='tank'?'Missili anti-elicottero automatici · click: aggancio senza mirare · Q: guida · F: scendi':'Click: spara · Q: guida · F: scendi'):'F: scendi dalla torre · click: spara';
   else if(G.roof){if(Math.hypot(PAD.x-10-G.x,PAD.z-G.z)<3)pr="F: scendi con l'ascensore";else if(nearHeli())pr="Q: sali sull'elicottero";else pr='Salta dal bordo per buttarti col paracadute'}
   else{const d=DOORS.find(d=>Math.hypot(d.x-G.x,d.z-G.z)<3),nh=nearHeli(),nt=nearTower();
    if(d)pr=d.type==='metro'?'F: scendi in metropolitana ('+d.name+')':d.type==='torre'?"F: ascensore (eliporto)":d.type==='parcheggio'?'F: scendi nel parcheggio sotterraneo':'F: entra ('+d.type+')';
    else if(nh)pr=nh.mil&&!nh.stolen?"Q: ruba l'elicottero militare (+1,2 stelle)":"Q: sali sull'elicottero";
+   else if(nearJet())pr='Q: ruba il jet · W accelera per decollare';
    else if(nt)pr=nt.veh?'F: sali sulla torretta · Q: guida':'F: sali sulla torre';
    else if(G.stars>0&&!G.six&&peds.some(p=>p.cop&&!p.dead&&Math.hypot(p.x-G.x,p.z-G.z)<5))pr='B: corrompi agente (-$1500)';
    else if(cars.some(c=>!c.wreck&&Math.hypot(c.x-G.x,c.z-G.z)<4))pr='Q: sali in auto'}}
