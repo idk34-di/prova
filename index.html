@@ -3,553 +3,530 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Outlaw's Reckoning 3D - Complex</title>
+<title>Outlaw's Reckoning 3D</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
   *{margin:0;padding:0;box-sizing:border-box}
-  body{overflow:hidden;background:#000;font-family:"Courier New",monospace;color:#e8d9b5}
+  body{overflow:hidden;background:#000;font-family:'Special Elite',monospace;color:#e8d9b5}
   canvas{display:block;width:100vw;height:100vh}
-  #hud{position:fixed;inset:0;pointer-events:none;text-shadow:1px 1px 3px #000}
-  #money{position:absolute;top:16px;left:18px;font-size:24px;color:#e9c66a;font-weight:bold}
-  #hp-bar{position:absolute;top:50px;left:18px;width:190px;height:13px;border:1px solid #e6dc96;background:#301010}
-  #hp-fill{height:100%;width:100%;background:#d03030;transition:width .25s}
-  #stamina-bar{position:absolute;top:68px;left:18px;width:190px;height:7px;border:1px solid #6a9e6a;background:#102010}
-  #stamina-fill{height:100%;width:100%;background:#3cb03c}
-  #stars{position:absolute;top:86px;left:18px;font-size:22px;color:#ffd23c;letter-spacing:3px}
-  #weapon{position:absolute;bottom:24px;right:24px;font-size:20px;text-align:right}
-  #ammo{font-size:15px;color:#aaa}
-  #msg{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:12px 22px;border-radius:4px;font-size:16px;max-width:75%;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
-  #crosshair{position:absolute;top:50%;left:50%;width:6px;height:6px;border:2px solid rgba(255,255,255,.75);border-radius:50%;transform:translate(-50%,-50%)}
-  #interact{position:absolute;top:55%;left:50%;transform:translateX(-50%);font-size:15px;color:#ffd23c;opacity:0;transition:opacity .2s}
-  #mission{position:absolute;top:16px;right:18px;text-align:right;font-size:14px;max-width:260px;line-height:1.4}
-  #inventory{position:absolute;bottom:24px;left:18px;font-size:13px;opacity:.85}
-  #title-screen{position:fixed;inset:0;background:#0c0906;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50;cursor:pointer}
-  #title-screen h1{font-size:2.8rem;color:#d4af37;letter-spacing:5px;margin-bottom:8px;text-shadow:3px 3px 0 #000}
-  #title-screen p{color:#a89070;margin-bottom:28px}
-  .start-btn{border:2px solid #d4af37;padding:12px 36px;font-size:1.2rem}
-  #pause{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;z-index:40;flex-direction:column}
-  #pause h2{color:#d4af37;margin-bottom:20px}
+  #hud{position:fixed;inset:0;pointer-events:none;text-shadow:2px 2px 4px #000}
+  #money{position:absolute;top:20px;left:24px;font-size:26px;color:#e9c66a}
+  #bars{position:absolute;top:58px;left:24px}
+  .bar{width:200px;height:12px;border:1px solid #c9a86c;background:#1a100a;margin-bottom:6px}
+  .bar-fill{height:100%;transition:width .2s}
+  #hp-fill{background:linear-gradient(90deg,#8b1a1a,#d03030)}
+  #st-fill{background:linear-gradient(90deg,#1a5a1a,#3cb03c)}
+  #stars{position:absolute;top:110px;left:24px;font-size:22px;color:#ffd23c;letter-spacing:4px}
+  #weapon{position:absolute;bottom:28px;right:28px;font-size:18px;text-align:right;line-height:1.4}
+  #ammo{font-size:14px;color:#aaa}
+  #msg{position:absolute;bottom:140px;left:50%;transform:translateX(-50%);background:rgba(12,8,5,.75);padding:14px 28px;border:1px solid #5c4033;font-size:16px;max-width:70%;text-align:center;opacity:0;transition:opacity .4s}
+  #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;border:2px solid rgba(255,240,200,.8);border-radius:50%;transform:translate(-50%,-50%)}
+  #interact{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-size:15px;color:#ffd23c;opacity:0;transition:opacity .25s;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:3px}
+  #mission{position:absolute;top:20px;right:24px;text-align:right;font-size:14px;max-width:280px;line-height:1.45;color:#d4af37}
+  #inv{position:absolute;bottom:28px;left:24px;font-size:13px;opacity:.9}
+  #title{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a120b 0%,#0a0705 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50;cursor:pointer}
+  #title h1{font-size:3.2rem;color:#d4af37;letter-spacing:6px;margin-bottom:6px;text-shadow:3px 3px 0 #000}
+  #title p{color:#a89070;margin-bottom:36px;font-size:1.1rem}
+  .btn{border:2px solid #d4af37;padding:14px 40px;font-size:1.25rem;transition:all .2s}
+  .btn:hover{background:#d4af37;color:#1a120b}
+  #pause{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;z-index:40;flex-direction:column}
 </style>
 </head>
 <body>
-
-<div id="title-screen">
+<div id="title">
   <h1>OUTLAW'S RECKONING</h1>
   <p>Wyoming Territory — 1899</p>
-  <div class="start-btn">Clicca per entrare nel mondo</div>
-  <p style="margin-top:40px;font-size:.85rem;color:#666;text-align:center;max-width:500px;line-height:1.6">
-    WASD muovi · Mouse guarda · Shift corri · F monta/smonta<br>
-    Click sinistro spara · E interagisci · M missioni · I inventario<br>
-    Esc pausa
+  <div class="btn">Entra nel mondo</div>
+  <p style="margin-top:50px;font-size:.85rem;color:#666;text-align:center;max-width:520px;line-height:1.7">
+    WASD muovi · Mouse guarda · Shift corri · F monta/scendi<br>
+    Click spara · E interagisci · R ricarica · Esc pausa
   </p>
 </div>
 
 <div id="hud" style="display:none">
   <div id="money">$ 47</div>
-  <div id="hp-bar"><div id="hp-fill"></div></div>
-  <div id="stamina-bar"><div id="stamina-fill"></div></div>
+  <div id="bars">
+    <div class="bar"><div class="bar-fill" id="hp-fill" style="width:100%"></div></div>
+    <div class="bar"><div class="bar-fill" id="st-fill" style="width:100%"></div></div>
+  </div>
   <div id="stars"></div>
-  <div id="weapon">Revolver<br><span id="ammo">12 / 36</span></div>
+  <div id="weapon">Colt Revolver<br><span id="ammo">12 / 36</span></div>
   <div id="crosshair"></div>
   <div id="interact">[E] Interagisci</div>
   <div id="msg"></div>
   <div id="mission"></div>
-  <div id="inventory">Inventario: Rivoltella, 36 proiettili</div>
+  <div id="inv">Inventario: Rivoltella · Coltello · 36 proiettili</div>
 </div>
 
-<div id="pause">
-  <h2>PAUSA</h2>
-  <p>Premi Esc per riprendere</p>
-</div>
+<div id="pause"><h2 style="color:#d4af37;margin-bottom:16px">PAUSA</h2><p>Esc per riprendere</p></div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-// ===================== STATO GIOCO =====================
 const G = {
-  money: 47,
-  health: 100,
-  stamina: 100,
-  wanted: 0,          // 0-5 stelle
-  ammo: 12,
-  reserve: 36,
-  onHorse: false,
-  inventory: ["Rivoltella", "Coltello"],
-  currentMission: null,
-  missionsDone: [],
-  time: 10,           // ora del giorno (0-24)
-  msgTimer: 0,
-  interactable: null,
-  lastShot: 0,
-  horseSpeed: 0
+  money:47, health:100, stamina:100, wanted:0,
+  ammo:12, reserve:36, onHorse:false,
+  inventory:["Rivoltella","Coltello"],
+  currentMission:null, missionsDone:[],
+  time:9.5, msgTimer:0, interactable:null, lastShot:0
 };
 
-// ===================== SCENA BASE =====================
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87a0b8);
-scene.fog = new THREE.FogExp2(0x87a0b8, 0.009);
+scene.fog = new THREE.FogExp2(0x8aa0b0, 0.0085);
 
-const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 800);
-camera.position.set(0, 1.7, 28);
+const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.1, 700);
+camera.position.set(0, 1.75, 30);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
 
-// Luci
-const hemi = new THREE.HemisphereLight(0xffeeb8, 0x3a2a1a, 0.55);
+// Luci cinematiche
+const hemi = new THREE.HemisphereLight(0xffe8c0, 0x3a2a18, 0.55);
 scene.add(hemi);
-
-const sun = new THREE.DirectionalLight(0xfff0d0, 1.15);
-sun.position.set(50, 70, 30);
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.25);
+sun.position.set(45, 65, 25);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 5;
-sun.shadow.camera.far = 250;
-sun.shadow.camera.left = sun.shadow.camera.bottom = -100;
-sun.shadow.camera.right = sun.shadow.camera.top = 100;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.near=5; sun.shadow.camera.far=220;
+sun.shadow.camera.left=sun.shadow.camera.bottom=-90;
+sun.shadow.camera.right=sun.shadow.camera.top=90;
 scene.add(sun);
+const ambNight = new THREE.AmbientLight(0x152030, 0);
+scene.add(ambNight);
 
-const ambientNight = new THREE.AmbientLight(0x1a2030, 0);
-scene.add(ambientNight);
-
-// ===================== TERRENO =====================
+// ===== TERRENO =====
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(500, 500, 80, 80),
-  new THREE.MeshStandardMaterial({color:0xc2a36b, roughness:0.92})
+  new THREE.PlaneGeometry(480,480,60,60),
+  new THREE.MeshStandardMaterial({color:0xc4a dig, roughness:0.93, metalness:0.02})
 );
 ground.rotation.x = -Math.PI/2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Colline
-for(let i=0;i<25;i++){
-  const h = new THREE.Mesh(
-    new THREE.SphereGeometry(10+Math.random()*16, 7, 5),
-    new THREE.MeshStandardMaterial({color:0xb8955a, roughness:0.9})
+// Colline più naturali
+for(let i=0;i<22;i++){
+  const s = 9 + Math.random()*14;
+  const hill = new THREE.Mesh(
+    new THREE.SphereGeometry(s, 8, 6),
+    new THREE.MeshStandardMaterial({color:0xb89058, roughness:0.9})
   );
-  h.position.set((Math.random()-0.5)*220, -5, (Math.random()-0.5)*220);
-  h.scale.y = 0.25 + Math.random()*0.35;
-  h.receiveShadow = true;
-  scene.add(h);
+  hill.position.set((Math.random()-0.5)*200, -s*0.55, (Math.random()-0.5)*200);
+  hill.scale.y = 0.28 + Math.random()*0.3;
+  hill.receiveShadow = true;
+  scene.add(hill);
 }
 
-// Fiume semplice
+// Fiume
 const river = new THREE.Mesh(
-  new THREE.PlaneGeometry(18, 220),
-  new THREE.MeshStandardMaterial({color:0x3a6a8a, roughness:0.3, metalness:0.2})
+  new THREE.PlaneGeometry(16, 200),
+  new THREE.MeshStandardMaterial({color:0x3a6b8c, roughness:0.25, metalness:0.15})
 );
 river.rotation.x = -Math.PI/2;
-river.position.set(-55, 0.05, 0);
+river.position.set(-58, 0.04, 10);
 scene.add(river);
 
-// ===================== EDIFICI + INTERAZIONI =====================
-const buildings = [];
-const interactables = [];
+// ===== FUNZIONE PERSONAGGIO DETTAGLIATO =====
+function createPerson(skin=0xder, shirt=0x3a2a1a, pants=0x2a1a0a, hat=true){
+  const g = new THREE.Group();
 
-function createBuilding(x, z, w, d, h, color, name, interaction){
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({color, roughness:0.85})
+  // Gambe
+  const legMat = new THREE.MeshStandardMaterial({color:pants, roughness:0.8});
+  const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,0.85,6), legMat);
+  legL.position.set(-0.16, 0.42, 0); legL.castShadow=true; g.add(legL);
+  const legR = legL.clone(); legR.position.x=0.16; g.add(legR);
+
+  // Stivali
+  const bootMat = new THREE.MeshStandardMaterial({color:0x1a1008});
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.18,0.32), bootMat);
+  bootL.position.set(-0.16, 0.05, 0.04); g.add(bootL);
+  const bootR = bootL.clone(); bootR.position.x=0.16; g.add(bootR);
+
+  // Torso
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28,0.32,0.7,8),
+    new THREE.MeshStandardMaterial({color:shirt, roughness:0.75})
   );
-  body.position.y = h/2;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
+  torso.position.y = 1.15; torso.castShadow=true; g.add(torso);
 
-  // tetto
-  const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(Math.max(w,d)*0.72, 2.4, 4),
-    new THREE.MeshStandardMaterial({color:0x4a2e14})
-  );
-  roof.position.y = h + 1.2;
-  roof.rotation.y = Math.PI/4;
-  roof.castShadow = true;
-  group.add(roof);
+  // Braccia
+  const armMat = new THREE.MeshStandardMaterial({color:shirt});
+  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.1,0.65,6), armMat);
+  armL.position.set(-0.38, 1.15, 0); armL.rotation.z=0.15; armL.castShadow=true; g.add(armL);
+  const armR = armL.clone(); armR.position.x=0.38; armR.rotation.z=-0.15; g.add(armR);
 
-  group.position.set(x, 0, z);
-  scene.add(group);
+  // Mani
+  const handMat = new THREE.MeshStandardMaterial({color:skin});
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5), handMat);
+  handL.position.set(-0.42, 0.82, 0); g.add(handL);
+  const handR = handL.clone(); handR.position.x=0.42; g.add(handR);
 
-  const box = new THREE.Box3().setFromObject(group);
-  buildings.push({box, mesh:group});
+  // Collo + Testa
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.18,6), handMat);
+  neck.position.y=1.58; g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22,8,7), handMat);
+  head.position.y=1.82; head.castShadow=true; g.add(head);
 
-  if(interaction){
-    interactables.push({
-      pos: new THREE.Vector3(x, 0, z + d/2 + 0.8),
-      name,
-      action: interaction,
-      range: 3.2
-    });
+  // Cappello western
+  if(hat){
+    const hatMat = new THREE.MeshStandardMaterial({color:0x2a1a0a, roughness:0.85});
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.04,12), hatMat);
+    brim.position.y=1.98; g.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,0.22,8), hatMat);
+    crown.position.y=2.12; g.add(crown);
   }
-  return group;
+
+  return g;
 }
 
-// Città Dustwood
-createBuilding(0, 0, 11, 9, 5.2, 0x8b5a2b, "Saloon", () => {
-  showMsg("Il barista ti serve un whisky. \"C'è lavoro al mulino se hai il coraggio.\"");
-  G.money = Math.max(0, G.money - 2);
-  G.health = Math.min(100, G.health + 8);
-});
+// Player (invisibile, usiamo solo camera)
+const player = createPerson(0xd4b896, 0x3d2b1c, 0x2a1a0e);
+player.position.set(0,0,28);
+player.visible = false;
+scene.add(player);
 
-createBuilding(-20, 6, 8, 7, 4.2, 0x6b4423, "Negozio", () => {
-  if(G.money >= 12){
-    G.money -= 12;
-    G.reserve += 24;
-    G.ammo = Math.min(12, G.ammo + 6);
-    showMsg("Hai comprato munizioni (+24 riserva)");
-    updateHUD();
-  } else showMsg("Non hai abbastanza soldi (servono 12$)");
-});
-
-createBuilding(18, -5, 9, 8, 4.8, 0x7a4a28, "Banca", () => {
-  showMsg("La banca è chiusa. Forse di notte...");
-});
-
-createBuilding(-10, -18, 7, 10, 3.8, 0x5e3b1f, "Stalla", () => {
-  showMsg("Shadow è stato curato e ferrato. Pronto a galoppare.");
-  G.stamina = 100;
-});
-
-createBuilding(24, 14, 6, 6, 6.5, 0x4a3728, "Chiesa", () => {
-  showMsg("Padre Elias: \"Anche un fuorilegge può trovare redenzione.\"");
-  G.wanted = Math.max(0, G.wanted - 1);
-  G.reputation = (G.reputation || 0) + 5;
-});
-
-createBuilding(-28, -8, 7, 6, 4, 0x6e4525, "Ufficio Sceriffo", () => {
-  if(G.wanted > 0){
-    showMsg("Lo sceriffo ti riconosce! Fuggi!");
-    G.wanted = Math.min(5, G.wanted + 1);
-  } else {
-    showMsg("Lo sceriffo ti guarda sospettoso ma non fa nulla.");
-  }
-});
-
-// Mulino (missione)
-createBuilding(45, -35, 9, 7, 5, 0x5a3a20, "Vecchio Mulino", () => {
-  if(!G.missionsDone.includes("mulino")){
-    G.currentMission = {
-      id: "mulino",
-      title: "Lavoro al Mulino",
-      desc: "Silas ti offre 150$ per una rapina. Accetta?"
-    };
-    showMsg("Silas: \"200$ di anticipo e una parte del bottino. Accetti?\" (premi E di nuovo per accettare)");
-  } else {
-    showMsg("Il mulino è vuoto. Silas è sparito.");
-  }
-});
-
-// ===================== CAVALLI =====================
+// ===== CAVALLI REALISTICO =====
 function createHorse(){
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.7});
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.05, 0.75), mat);
-  body.position.y = 1.15; body.castShadow = true; g.add(body);
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, 0.42), mat);
-  neck.position.set(0.95, 1.7, 0); neck.rotation.z = -0.45; g.add(neck);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.38, 0.38), mat);
-  head.position.set(1.35, 2.05, 0); g.add(head);
-  const legMat = new THREE.MeshStandardMaterial({color:0x111});
-  [[0.65,0.32],[0.65,-0.32],[-0.65,0.32],[-0.65,-0.32]].forEach(([x,z])=>{
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,1.15), legMat);
-    leg.position.set(x, 0.57, z); leg.castShadow = true; g.add(leg);
+  const black = new THREE.MeshStandardMaterial({color:0x141414, roughness:0.65});
+  const dark = new THREE.MeshStandardMaterial({color:0x0d0d0d, roughness:0.7});
+
+  // Corpo
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 0.68), black);
+  body.position.y=1.2; body.castShadow=true; g.add(body);
+
+  // Petto
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6), black);
+  chest.position.set(0.75, 1.2, 0); chest.scale.set(1.1,1,0.9); g.add(chest);
+
+  // Collo
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,0.9,7), black);
+  neck.position.set(1.05, 1.75, 0); neck.rotation.z=-0.55; g.add(neck);
+
+  // Testa
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.55,0.32,0.32), black);
+  head.position.set(1.45, 2.15, 0); g.add(head);
+
+  // Muso
+  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.2,0.24), dark);
+  muzzle.position.set(1.72, 2.08, 0); g.add(muzzle);
+
+  // Orecchie
+  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,5), black);
+  earL.position.set(1.38, 2.38, 0.12); g.add(earL);
+  const earR = earL.clone(); earR.position.z=-0.12; g.add(earR);
+
+  // Criniera
+  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.55,0.35), dark);
+  mane.position.set(0.95, 1.95, 0); mane.rotation.z=-0.4; g.add(mane);
+
+  // Coda
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.12,0.85,5), dark);
+  tail.position.set(-1.05, 1.35, 0); tail.rotation.z=0.55; g.add(tail);
+
+  // Zampe
+  const legGeo = new THREE.CylinderGeometry(0.1,0.12,1.05,6);
+  const positions = [[0.55,0.28],[0.55,-0.28],[-0.55,0.28],[-0.55,-0.28]];
+  positions.forEach(([x,z],i)=>{
+    const leg = new THREE.Mesh(legGeo, dark);
+    leg.position.set(x, 0.52, z);
+    leg.castShadow = true;
+    g.add(leg);
   });
-  g.position.set(9, 0, 14);
+
+  // Zoccoli
+  positions.forEach(([x,z])=>{
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.12,0.12,6), new THREE.MeshStandardMaterial({color:0x1a1a1a}));
+    hoof.position.set(x, 0.06, z); g.add(hoof);
+  });
+
+  g.position.set(10, 0, 15);
   scene.add(g);
   return g;
 }
 const horse = createHorse();
 
-// ===================== PLAYER =====================
-const player = new THREE.Group();
-const pBody = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.38, 1.05, 4, 8),
-  new THREE.MeshStandardMaterial({color:0x3a2a1a})
-);
-pBody.position.y = 0.95;
-player.add(pBody);
-player.position.set(0, 0, 26);
-scene.add(player);
+// ===== EDIFICI DETTAGLIATI =====
+const buildings = [];
+const interactables = [];
 
-// ===================== NPC =====================
-const npcs = [];
-function createNPC(x, z, color){
+function createBuilding(x,z,w,d,h,color,name,action){
   const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.32, 0.9, 3, 6),
-    new THREE.MeshStandardMaterial({color})
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshStandardMaterial({color, roughness:0.88})
   );
-  body.position.y = 0.85; body.castShadow = true; g.add(body);
-  g.position.set(x, 0, z);
-  scene.add(g);
-  npcs.push({
-    mesh: g,
-    dir: Math.random()*Math.PI*2,
-    speed: 0.8 + Math.random()*0.6,
-    timer: 0
+  wall.position.y = h/2; wall.castShadow=true; wall.receiveShadow=true; g.add(wall);
+
+  // Tetto
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(Math.max(w,d)*0.78, 2.6, 4),
+    new THREE.MeshStandardMaterial({color:0x3d2412, roughness:0.9})
+  );
+  roof.position.y = h+1.3; roof.rotation.y=Math.PI/4; roof.castShadow=true; g.add(roof);
+
+  // Porta
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 2.1, 0.12),
+    new THREE.MeshStandardMaterial({color:0x2a180c})
+  );
+  door.position.set(0, 1.05, d/2+0.05); g.add(door);
+
+  // Finestre
+  const winMat = new THREE.MeshStandardMaterial({color:0x1a2a3a, emissive:0x111822, emissiveIntensity:0.15});
+  [-w*0.28, w*0.28].forEach(wx=>{
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.1), winMat);
+    win.position.set(wx, h*0.55, d/2+0.04); g.add(win);
   });
-}
-createNPC(5, 8, 0x4a3a2a);
-createNPC(-12, -3, 0x5a4a3a);
-createNPC(15, 10, 0x3a2a1a);
-createNPC(-6, 15, 0x6a5a4a);
 
-// ===================== CONTROLLI =====================
+  g.position.set(x,0,z);
+  scene.add(g);
+
+  const box = new THREE.Box3().setFromObject(g);
+  buildings.push({box});
+
+  if(action){
+    interactables.push({
+      pos: new THREE.Vector3(x,0,z+d/2+1.2),
+      name, action, range:3.5
+    });
+  }
+}
+
+createBuilding(0,0,12,9.5,5.4,0x8a5a2c,"Saloon",()=>{
+  showMsg("Il barista ti versa un whisky. \"Silas cerca gente al mulino...\"");
+  G.money=Math.max(0,G.money-2); G.health=Math.min(100,G.health+10);
+});
+createBuilding(-21,7,8.5,7.5,4.4,0x6b4423,"Negozio Generale",()=>{
+  if(G.money>=12){G.money-=12;G.reserve+=24;G.ammo=Math.min(12,G.ammo+6);showMsg("Munizioni acquistate (+24)");}
+  else showMsg("Servono 12$");
+});
+createBuilding(19,-6,9.5,8,5,0x7a4a28,"Banca",()=>showMsg("La banca è chiusa a quest'ora."));
+createBuilding(-11,-20,7.5,10.5,4,0x5c3a1e,"Stalla",()=>{showMsg("Shadow è stato curato.");G.stamina=100;});
+createBuilding(26,15,6.5,6.5,6.8,0x4a3728,"Chiesa",()=>{
+  showMsg("Padre Elias: \"La redenzione è ancora possibile.\"");
+  G.wanted=Math.max(0,G.wanted-1);
+});
+createBuilding(-30,-9,7.5,6.5,4.2,0x6e4525,"Ufficio Sceriffo",()=>{
+  if(G.wanted>0){showMsg("Lo sceriffo ti ha riconosciuto!");G.wanted=Math.min(5,G.wanted+1);}
+  else showMsg("Lo sceriffo ti osserva in silenzio.");
+});
+createBuilding(48,-38,10,8,5.2,0x5a3a20,"Vecchio Mulino",()=>{
+  if(!G.missionsDone.includes("mulino")){
+    G.currentMission={id:"mulino",title:"Il Lavoro di Silas",desc:"Accetta l'offerta (E) — 150$ anticipo"};
+    showMsg("Silas: \"150$ subito. Poi dividiamo il bottino. Accetti?\"");
+  } else showMsg("Il mulino è deserto.");
+});
+
+// ===== NPC =====
+const npcs=[];
+function spawnNPC(x,z,shirt){
+  const p = createPerson(0xd2b48c, shirt, 0x2a1a0e, true);
+  p.position.set(x,0,z);
+  scene.add(p);
+  npcs.push({mesh:p, dir:Math.random()*6.28, speed:0.7+Math.random()*0.5, timer:0, walkPhase:0});
+}
+spawnNPC(6,9,0x4a3a2a);
+spawnNPC(-14,-4,0x3a4a3a);
+spawnNPC(16,12,0x5a3a2a);
+spawnNPC(-7,16,0x2a3a4a);
+spawnNPC(8,-12,0x4a2a2a);
+
+// ===== CONTROLLI =====
 const controls = new PointerLockControls(camera, document.body);
-let keys = {};
-let paused = false;
+let keys={}, paused=false;
 
-document.getElementById('title-screen').addEventListener('click', () => {
-  document.getElementById('title-screen').style.display = 'none';
-  document.getElementById('hud').style.display = 'block';
+document.querySelector('#title .btn').addEventListener('click',()=>{
+  document.getElementById('title').style.display='none';
+  document.getElementById('hud').style.display='block';
   controls.lock();
-  showMsg("Benvenuto a Dustwood. Esplora, parla, spara... e cerca di sopravvivere.");
+  showMsg("Benvenuto a Dustwood, 1899.");
 });
 
-controls.addEventListener('unlock', () => {
+controls.addEventListener('unlock',()=>{
   if(!paused){
-    document.getElementById('title-screen').style.display = 'flex';
-    document.getElementById('hud').style.display = 'none';
+    document.getElementById('title').style.display='flex';
+    document.getElementById('hud').style.display='none';
   }
 });
 
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if(e.code === 'Escape'){
-    paused = !paused;
-    document.getElementById('pause').style.display = paused ? 'flex' : 'none';
-    if(paused) controls.unlock();
-    else controls.lock();
-  }
-  if(e.code === 'KeyF') toggleHorse();
-  if(e.code === 'KeyE') doInteract();
-  if(e.code === 'KeyR') reload();
+window.addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(e.code==='Escape'){paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';paused?controls.unlock():controls.lock();}
+  if(e.code==='KeyF')toggleHorse();
+  if(e.code==='KeyE')doInteract();
+  if(e.code==='KeyR')reload();
 });
-window.addEventListener('keyup', e => keys[e.code] = false);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+document.addEventListener('mousedown',e=>{if(e.button===0&&controls.isLocked&&!paused)shoot();});
 
-document.addEventListener('mousedown', e => {
-  if(e.button === 0 && controls.isLocked && !paused) shoot();
-});
-
-// ===================== SISTEMI =====================
-function showMsg(txt, t=4){
-  const el = document.getElementById('msg');
-  el.textContent = txt;
-  el.style.opacity = 1;
-  G.msgTimer = t;
+function showMsg(t,d=3.8){
+  const el=document.getElementById('msg');
+  el.textContent=t; el.style.opacity=1; G.msgTimer=d;
 }
-
 function updateHUD(){
-  document.getElementById('money').textContent = `$ ${G.money}`;
-  document.getElementById('hp-fill').style.width = G.health + '%';
-  document.getElementById('stamina-fill').style.width = G.stamina + '%';
-  document.getElementById('ammo').textContent = `${G.ammo} / ${G.reserve}`;
-  document.getElementById('stars').textContent = '★'.repeat(G.wanted) + '☆'.repeat(5-G.wanted);
-  document.getElementById('inventory').textContent = 'Inventario: ' + G.inventory.join(', ') + ` | ${G.reserve} proiettili`;
-  if(G.currentMission){
-    document.getElementById('mission').innerHTML = `<b>${G.currentMission.title}</b><br>${G.currentMission.desc}`;
-  } else {
-    document.getElementById('mission').textContent = '';
-  }
+  document.getElementById('money').textContent=`$ ${G.money}`;
+  document.getElementById('hp-fill').style.width=G.health+'%';
+  document.getElementById('st-fill').style.width=G.stamina+'%';
+  document.getElementById('ammo').textContent=`${G.ammo} / ${G.reserve}`;
+  document.getElementById('stars').textContent='★'.repeat(G.wanted)+'☆'.repeat(5-G.wanted);
+  document.getElementById('inv').textContent='Inventario: '+G.inventory.join(' · ')+` · ${G.reserve} proiettili`;
+  document.getElementById('mission').innerHTML=G.currentMission?`<b>${G.currentMission.title}</b><br>${G.currentMission.desc}`:'';
 }
 
 function toggleHorse(){
-  const dist = camera.position.distanceTo(horse.position);
-  if(dist < 4.5){
-    G.onHorse = !G.onHorse;
-    player.visible = !G.onHorse;
-    showMsg(G.onHorse ? "Sei salito su Shadow" : "Sei sceso dal cavallo");
-    if(!G.onHorse){
-      player.position.copy(horse.position);
-      player.position.x += 1.8;
-    }
-  } else showMsg("Avvicinati di più a Shadow");
+  const d=camera.position.distanceTo(horse.position);
+  if(d<4.8){
+    G.onHorse=!G.onHorse;
+    player.visible=!G.onHorse;
+    showMsg(G.onHorse?"Sei salito su Shadow":"Sei sceso dal cavallo");
+    if(!G.onHorse){player.position.copy(horse.position);player.position.x+=1.9;}
+  }else showMsg("Avvicinati a Shadow");
 }
 
 function doInteract(){
-  if(!G.interactable) return;
+  if(!G.interactable)return;
   G.interactable.action();
-  // Accettazione missione mulino
-  if(G.interactable.name === "Vecchio Mulino" && G.currentMission && !G.missionsDone.includes("mulino")){
-    G.money += 150;
-    G.missionsDone.push("mulino");
-    G.currentMission = null;
-    G.wanted = Math.min(5, G.wanted + 2);
-    showMsg("Hai accettato il lavoro. Anticipo di 150$. Ora sei ricercato.");
+  if(G.interactable.name==="Vecchio Mulino"&&G.currentMission&&!G.missionsDone.includes("mulino")){
+    G.money+=150; G.missionsDone.push("mulino"); G.currentMission=null;
+    G.wanted=Math.min(5,G.wanted+2);
+    showMsg("Hai accettato. +150$ — Ora sei ricercato.");
   }
 }
 
 function reload(){
-  if(G.ammo < 12 && G.reserve > 0){
-    const need = 12 - G.ammo;
-    const take = Math.min(need, G.reserve);
-    G.ammo += take;
-    G.reserve -= take;
-    showMsg("Ricarica...");
-    updateHUD();
+  if(G.ammo<12&&G.reserve>0){
+    const need=12-G.ammo; const take=Math.min(need,G.reserve);
+    G.ammo+=take; G.reserve-=take; showMsg("Ricarica...");
   }
 }
 
 function shoot(){
-  const now = performance.now();
-  if(now - G.lastShot < 380 || G.ammo <= 0) return;
-  G.lastShot = now;
-  G.ammo--;
-  updateHUD();
+  const now=performance.now();
+  if(now-G.lastShot<400||G.ammo<=0)return;
+  G.lastShot=now; G.ammo--; updateHUD();
 
-  // Raycast
-  const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(0,0), camera);
-  const hits = ray.intersectObjects(scene.children, true);
+  const flash=new THREE.PointLight(0xffaa55,4.5,9);
+  flash.position.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(1.3));
+  scene.add(flash); setTimeout(()=>scene.remove(flash),50);
 
-  // Muzzle flash
-  const flash = new THREE.PointLight(0xffaa44, 3, 8);
-  flash.position.copy(camera.position);
-  flash.position.add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(1.2));
-  scene.add(flash);
-  setTimeout(() => scene.remove(flash), 60);
-
-  // Colpisci NPC
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  const hits=ray.intersectObjects(scene.children,true);
   for(const h of hits){
-    const npc = npcs.find(n => n.mesh === h.object.parent || n.mesh === h.object);
+    const npc=npcs.find(n=>n.mesh===h.object.parent||n.mesh.children.includes(h.object));
     if(npc){
-      scene.remove(npc.mesh);
-      npcs.splice(npcs.indexOf(npc), 1);
-      G.wanted = Math.min(5, G.wanted + 1);
-      G.money += 15;
-      showMsg("Hai abbattuto qualcuno. +1 ricercato");
+      scene.remove(npc.mesh); npcs.splice(npcs.indexOf(npc),1);
+      G.wanted=Math.min(5,G.wanted+1); G.money+=18;
+      showMsg("Colpito. +1 ricercato");
       break;
     }
   }
-  if(G.ammo === 0) showMsg("Caricatore vuoto! Premi R per ricaricare");
+  if(G.ammo===0)showMsg("Caricatore vuoto — premi R");
 }
 
-// Collisioni semplici
 function checkCollision(pos){
-  const p = new THREE.Vector3(pos.x, 1, pos.z);
-  for(const b of buildings){
-    if(b.box.containsPoint(p)) return true;
-  }
-  return false;
+  const p=new THREE.Vector3(pos.x,1.2,pos.z);
+  return buildings.some(b=>b.box.containsPoint(p));
 }
 
-// ===================== LOOP =====================
-const clock = new THREE.Clock();
-const velocity = new THREE.Vector3();
-const direction = new THREE.Vector3();
+// ===== LOOP =====
+const clock=new THREE.Clock();
+const velocity=new THREE.Vector3();
+const direction=new THREE.Vector3();
 
 function animate(){
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt=Math.min(clock.getDelta(),0.05);
 
-  // Ciclo giorno/notte
-  G.time = (G.time + dt * 0.15) % 24;
-  const dayFactor = Math.max(0, Math.sin((G.time-6)/24 * Math.PI*2));
-  sun.intensity = 0.25 + dayFactor * 1.0;
-  hemi.intensity = 0.25 + dayFactor * 0.45;
-  ambientNight.intensity = 1 - dayFactor;
-  const sky = new THREE.Color().setHSL(0.58, 0.35, 0.25 + dayFactor*0.45);
-  scene.background.copy(sky);
-  scene.fog.color.copy(sky);
+  // Giorno/notte
+  G.time=(G.time+dt*0.12)%24;
+  const day=Math.max(0,Math.sin((G.time-6)/24*Math.PI*2));
+  sun.intensity=0.3+day*1.05;
+  hemi.intensity=0.3+day*0.4;
+  ambNight.intensity=1.05-day;
+  const sky=new THREE.Color().setHSL(0.58,0.32,0.22+day*0.42);
+  scene.background=sky; scene.fog.color.copy(sky);
 
-  if(controls.isLocked && !paused){
-    // Movimento
-    velocity.x -= velocity.x * 7 * dt;
-    velocity.z -= velocity.z * 7 * dt;
-
-    direction.z = Number(keys['KeyW']) - Number(keys['KeyS']);
-    direction.x = Number(keys['KeyD']) - Number(keys['KeyA']);
+  if(controls.isLocked&&!paused){
+    velocity.x-=velocity.x*7.5*dt;
+    velocity.z-=velocity.z*7.5*dt;
+    direction.z=Number(keys['KeyW'])-Number(keys['KeyS']);
+    direction.x=Number(keys['KeyD'])-Number(keys['KeyA']);
     direction.normalize();
 
-    const baseSpeed = G.onHorse ? 11 : 4.2;
-    const sprintMul = (keys['ShiftLeft'] && G.stamina > 5) ? 1.7 : 1;
-    if(keys['ShiftLeft'] && (keys['KeyW']||keys['KeyS']||keys['KeyA']||keys['KeyD'])){
-      G.stamina = Math.max(0, G.stamina - 18*dt);
-    } else {
-      G.stamina = Math.min(100, G.stamina + 12*dt);
-    }
+    const sprint=keys['ShiftLeft']&&G.stamina>4;
+    if(sprint&&(direction.x||direction.z)) G.stamina=Math.max(0,G.stamina-16*dt);
+    else G.stamina=Math.min(100,G.stamina+11*dt);
 
-    const speed = baseSpeed * sprintMul;
-    if(direction.z !== 0) velocity.z -= direction.z * speed * 14 * dt;
-    if(direction.x !== 0) velocity.x -= direction.x * speed * 14 * dt;
+    const spd=(G.onHorse?12.5:4.4)*(sprint?1.65:1);
+    if(direction.z) velocity.z-=direction.z*spd*15*dt;
+    if(direction.x) velocity.x-=direction.x*spd*15*dt;
 
-    const oldPos = camera.position.clone();
-    controls.moveRight(-velocity.x * dt);
-    controls.moveForward(-velocity.z * dt);
+    const old=camera.position.clone();
+    controls.moveRight(-velocity.x*dt);
+    controls.moveForward(-velocity.z*dt);
+    if(checkCollision(camera.position)) camera.position.copy(old);
 
-    // Collisione
-    if(checkCollision(camera.position)){
-      camera.position.copy(oldPos);
-    }
+    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);
+    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);
+    camera.position.y=G.onHorse?2.6:1.75;
 
-    // Limiti
-    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -120, 120);
-    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -120, 120);
-    camera.position.y = G.onHorse ? 2.55 : 1.7;
-
-    // Sincronizza cavallo / player
     if(G.onHorse){
-      horse.position.x = camera.position.x;
-      horse.position.z = camera.position.z;
-      horse.rotation.y = camera.rotation.y + Math.PI;
-    } else {
-      player.position.x = camera.position.x;
-      player.position.z = camera.position.z;
+      horse.position.x=camera.position.x;
+      horse.position.z=camera.position.z;
+      horse.rotation.y=camera.rotation.y+Math.PI;
+    }else{
+      player.position.x=camera.position.x;
+      player.position.z=camera.position.z;
     }
 
     // Interazione
-    let closest = null, minD = 999;
+    let closest=null,minD=99;
     for(const i of interactables){
-      const d = camera.position.distanceTo(i.pos);
-      if(d < i.range && d < minD){ minD = d; closest = i; }
+      const d=camera.position.distanceTo(i.pos);
+      if(d<i.range&&d<minD){minD=d;closest=i;}
     }
-    G.interactable = closest;
-    document.getElementById('interact').style.opacity = closest ? 1 : 0;
-    if(closest) document.getElementById('interact').textContent = `[E] ${closest.name}`;
+    G.interactable=closest;
+    const inter=document.getElementById('interact');
+    inter.style.opacity=closest?1:0;
+    if(closest) inter.textContent=`[E] ${closest.name}`;
   }
 
-  // NPC AI semplice
-  npcs.forEach(n => {
-    n.timer -= dt;
-    if(n.timer <= 0){
-      n.dir += (Math.random()-0.5)*1.8;
-      n.timer = 2 + Math.random()*3;
-    }
-    n.mesh.position.x += Math.sin(n.dir) * n.speed * dt;
-    n.mesh.position.z += Math.cos(n.dir) * n.speed * dt;
-    n.mesh.rotation.y = n.dir;
+  // NPC camminata
+  npcs.forEach(n=>{
+    n.timer-=dt;
+    if(n.timer<=0){n.dir+=(Math.random()-0.5)*1.6;n.timer=1.8+Math.random()*2.5;}
+    n.mesh.position.x+=Math.sin(n.dir)*n.speed*dt;
+    n.mesh.position.z+=Math.cos(n.dir)*n.speed*dt;
+    n.mesh.rotation.y=n.dir;
+    n.walkPhase+=dt*n.speed*6;
+    // leggera oscillazione
+    n.mesh.children[0].rotation.x=Math.sin(n.walkPhase)*0.25;
+    n.mesh.children[1].rotation.x=Math.sin(n.walkPhase+Math.PI)*0.25;
   });
 
-  // Messaggi
-  if(G.msgTimer > 0){
-    G.msgTimer -= dt;
-    if(G.msgTimer <= 0) document.getElementById('msg').style.opacity = 0;
-  }
-
-  // Wanted decay lento
-  if(G.wanted > 0 && Math.random() < 0.0008) G.wanted--;
+  if(G.msgTimer>0){G.msgTimer-=dt;if(G.msgTimer<=0)document.getElementById('msg').style.opacity=0;}
+  if(G.wanted>0&&Math.random()<0.0007)G.wanted--;
 
   updateHUD();
-  renderer.render(scene, camera);
+  renderer.render(scene,camera);
 }
 
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth,innerHeight);
 });
 
 animate();
