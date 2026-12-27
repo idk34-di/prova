@@ -93,13 +93,14 @@ body.touch #shop{top:48%}
 <div id="mission" class="hud"></div><div id="clock" class="hud"></div><div id="cross" class="hud"></div>
 <div id="end"><div><h1 id="endt">WASTED</h1><p id="endp">Premi R per ripartire</p></div></div>
 <div id="rot">Ruota il telefono in orizzontale</div>
-<div id="over"><div><p id="startp">Clicca per continuare</p></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="over"><div><p id="startp">Caricamento grafica...</p></div></div>
+<script src="vendor/three.min.js"></script>
 <script>
+(async()=>{
 const $=id=>document.getElementById(id),fadeEl=$('fade');
 const TOUCH=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);
-if(TOUCH){document.body.classList.add('touch');for(const e of document.querySelectorAll('.pc'))e.style.display='none';for(const e of document.querySelectorAll('.tc'))e.style.display='block';$('startp').textContent='Tocca per giocare';$('endp').textContent='Tocca lo schermo per ripartire'}
-$('over').style.display='none';
+if(TOUCH){document.body.classList.add('touch');$('endp').textContent='Tocca lo schermo per ripartire'}
+if(!window.THREE){$('startp').textContent='Caricamento grafica...';await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Three.js non disponibile da cdnjs o jsDelivr'));document.head.appendChild(s)})}
 const rnd=n=>Math.floor(Math.random()*n),rf=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 const sst=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const angd=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
@@ -514,7 +515,7 @@ function addCar(x,z,ang,col,kind,modo){const K=KINDS[kind],L=K.len,g=new THREE.G
  const blob=new THREE.Mesh(blobG,blobM);blob.position.y=.07;blob.scale.set(1,1,L/4.6);blob.userData.fx=true;g.add(blob);
  const beam=new THREE.Mesh(beamG,beamM);beam.position.set(0,.09,L/2+6.2);beam.userData.fx=true;beam.visible=kind!=='boat';g.add(beam);
  const hp=kind==='tank'?700:kind==='apc'?450:kind==='polizia'?150:kind==='furgone'?350:kind==='boat'?120:100;
- const c={mesh:g,x,z,y:0,ang,col,vx:0,vz:0,hp,maxhp,fire:0,wreck:false,wt:0,modo,kind,vmax:K.vmax,a:0,b:0,d:0,nd:0,t:0,vel:0,cr:10,ferma:0,paz:0,incastro:0,retro:0,retros:1,los:false,lost:0,cd:0,smoke:0,leave:0,lr,lb,guasto:0,honked:false,dep:false,target:false,nolight:false,jam:false,van:false,crim:false,patrol:false,blk:false,army:false,by:false,tune:{eng:0,brk:0,arm:0},wh,fr,wr,tl,beam,haz,paint,detail:null,drv:null,vfp:0,angp:ang,pt:0,rl:0,slp:0,slr:0,ty:null,horseLegs};
+ const c={mesh:g,x,z,y:0,ang,col,vx:0,vz:0,hp,maxhp:hp,fire:0,wreck:false,wt:0,modo,kind,vmax:K.vmax,a:0,b:0,d:0,nd:0,t:0,vel:0,cr:10,ferma:0,paz:0,incastro:0,retro:0,retros:1,los:false,lost:0,cd:0,smoke:0,leave:0,lr,lb,guasto:0,honked:false,dep:false,target:false,nolight:false,jam:false,van:false,crim:false,patrol:false,blk:false,army:false,by:false,tune:{eng:0,brk:0,arm:0},wh,fr,wr,tl,beam,haz,paint,detail:null,drv:null,vfp:0,angp:ang,pt:0,rl:0,slp:0,slr:0,ty:null,horseLegs};
  g.position.set(x,kind==='boat'?-.85:0,z);g.rotation.y=ang;scene.add(g);cars.push(c);return c}
 function buildDetail(c){const P=CP[c.kind];if(!P||c.detail)return;const g=new THREE.Group(),cb=P.cab,cz=(cb[0][0]+cb[3][0])/2,sy=P.sy,W=P.W,L=KINDS[c.kind].len,dz=cb[3][0]-.3,dy=cb[0][1]+.02;
  for(const s of[-1,1]){bx(g,seatM,.46,.14,.5,s*.4,sy,cz+.25,false);bx(g,seatM,.46,.5,.12,s*.4,sy+.3,cz-.02,false)}
@@ -1043,7 +1044,7 @@ function polCar(c,dt){const hm=hot()||!!G.six,d=Math.hypot(G.x-c.x,G.z-c.z);c.lo
  if(G.stars>=2&&c.los&&d<35&&c.cd<=0&&!(G.fly&&G.y>40)){c.cd=.6;if(Math.random()<(G.stars>=6?.5:.4)-d*.008){hurt(G.car?2:4);if(G.car)G.car.hp-=2}bang(.15,.1,1500)}}
 function spawnTraffic(dmin,dmax){for(let n=0;n<14;n++){const a=rnd(N+1),b=rnd(N+1),x=a*PT,z=b*PT,d=Math.hypot(x-G.x,z-G.z);if(d<dmin||d>dmax)continue;
  const dirs=dirsAt(a,b),k=dirs[rnd(dirs.length)],[dx,dz]=DIRS[k],t=rf(0,50),px=x+dx*t-dz*LANE,pz=z+dz*t+dx*LANE;
- if(inBuiltUpArea(px,pz)&&wagonsNear(px,pz)>=10)continue;
+ if(builtUpId(px,pz)&&wagonsNear(px,pz)>=10)continue;
  if(cars.some(o=>Math.hypot(o.x-px,o.z-pz)<5))continue;
  const kind=['berlina','suv','berlina','berlina'][rnd(4)],c=addCar(px,pz,Math.atan2(dx,dz),pc(kind),kind,'ai');c.a=a;c.b=b;c.d=k;c.t=t;c.nd=pick(a+dx,b+dz,k);c.cr=rf(8,13);c.vel=c.cr*.8;return}}
 function spawnTrafficC(cc){for(let n=0;n<14;n++){const a=cc.x0/PT+rnd(cc.nx+1),b=cc.z0/PT+rnd(cc.nz+1),x=a*PT,z=b*PT,d=Math.hypot(x-G.x,z-G.z);if(d<60||d>200)continue;
@@ -1784,7 +1785,6 @@ addEventListener('mouseup',e=>{if(TOUCH)return;if(e.button===0)mouseDown=false;e
 
 // ---------- INPUT (telefono) ----------
 if(TOUCH){
- $('over').style.display='none';
  const tUI=document.createElement('div');document.body.appendChild(tUI);
  const buttons=[];
  const key=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,bubbles:true}));
@@ -1830,5 +1830,7 @@ FARMCARS.forEach(([x,z])=>addCar(x,z,rf(0,6.28),pc('suv'),'suv','fis'));
 [[171.5,40,0],[228.5,200,0],[171.5,360,0]].forEach(([x,z,a])=>addCar(x,z,a,[0xeeeeee,0xe6c832,0x1ec8d8][rnd(3)],'boat','fis'));
 msg('Avvicinati a una carovana e premi Q · N sceglie una missione · M apre la mappa',6);
 let last=performance.now();
+paused=false;$('over').style.display='none';
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(!paused){update(dt);addonUpdate(dt)}skyUpdate(dt);camUpdate(dt);rainUpd(dt);grade();hud();drawMini();drawBig();renderer.render(scene,camera)})(last);
+})().catch(error=>{console.error('Avvio del gioco non riuscito:',error);const over=document.getElementById('over'),start=document.getElementById('startp');over.style.display='flex';start.textContent='Grafica non caricata. Controlla la connessione e ricarica la pagina.'});
 </script></body></html>
