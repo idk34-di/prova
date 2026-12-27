@@ -2,453 +2,557 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Outlaw's Reckoning</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Outlaw's Reckoning 3D - Complex</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Roboto:wght@400;700&display=swap');
-
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  body {
-    background: #0d0a07;
-    color: #e8d9b5;
-    font-family: 'Roboto', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 20px;
-    background-image: 
-      radial-gradient(ellipse at top, #1a120b 0%, #0d0a07 70%);
-  }
-
-  #game {
-    max-width: 780px;
-    width: 100%;
-    background: #16110c;
-    border: 3px solid #5c4033;
-    border-radius: 8px;
-    box-shadow: 0 0 40px rgba(0,0,0,0.8);
-    overflow: hidden;
-  }
-
-  header {
-    background: linear-gradient(to bottom, #2c1e14, #1a120b);
-    padding: 18px 25px;
-    border-bottom: 2px solid #5c4033;
-    text-align: center;
-  }
-
-  h1 {
-    font-family: 'Special Elite', cursive;
-    font-size: 2.1rem;
-    color: #d4af37;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 0 #000;
-  }
-
-  .subtitle {
-    font-size: 0.85rem;
-    color: #a89070;
-    margin-top: 4px;
-  }
-
-  #stats {
-    display: flex;
-    justify-content: space-around;
-    background: #1f1710;
-    padding: 12px;
-    border-bottom: 1px solid #3d2b1f;
-    font-size: 0.95rem;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .stat {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .stat span {
-    color: #d4af37;
-    font-weight: bold;
-  }
-
-  #story {
-    padding: 28px 30px;
-    min-height: 280px;
-    line-height: 1.7;
-    font-size: 1.05rem;
-    white-space: pre-wrap;
-  }
-
-  #choices {
-    padding: 0 25px 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  button {
-    background: #2c1e14;
-    color: #e8d9b5;
-    border: 2px solid #5c4033;
-    padding: 14px 20px;
-    font-size: 1rem;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.2s;
-    font-family: 'Roboto', sans-serif;
-    border-radius: 4px;
-  }
-
-  button:hover {
-    background: #3d2b1f;
-    border-color: #d4af37;
-    color: #fff;
-    transform: translateX(6px);
-  }
-
-  button:active {
-    transform: translateX(2px);
-  }
-
-  .inventory {
-    margin-top: 15px;
-    padding: 12px;
-    background: #1a120b;
-    border: 1px solid #3d2b1f;
-    border-radius: 4px;
-    font-size: 0.9rem;
-  }
-
-  .inventory strong {
-    color: #d4af37;
-  }
-
-  .ending {
-    text-align: center;
-    padding: 40px 20px;
-  }
-
-  .ending h2 {
-    font-family: 'Special Elite', cursive;
-    color: #d4af37;
-    margin-bottom: 20px;
-  }
-
-  #restart {
-    margin-top: 25px;
-    text-align: center;
-  }
-
-  #restart button {
-    background: #5c4033;
-    border-color: #d4af37;
-    text-align: center;
-  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{overflow:hidden;background:#000;font-family:"Courier New",monospace;color:#e8d9b5}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;inset:0;pointer-events:none;text-shadow:1px 1px 3px #000}
+  #money{position:absolute;top:16px;left:18px;font-size:24px;color:#e9c66a;font-weight:bold}
+  #hp-bar{position:absolute;top:50px;left:18px;width:190px;height:13px;border:1px solid #e6dc96;background:#301010}
+  #hp-fill{height:100%;width:100%;background:#d03030;transition:width .25s}
+  #stamina-bar{position:absolute;top:68px;left:18px;width:190px;height:7px;border:1px solid #6a9e6a;background:#102010}
+  #stamina-fill{height:100%;width:100%;background:#3cb03c}
+  #stars{position:absolute;top:86px;left:18px;font-size:22px;color:#ffd23c;letter-spacing:3px}
+  #weapon{position:absolute;bottom:24px;right:24px;font-size:20px;text-align:right}
+  #ammo{font-size:15px;color:#aaa}
+  #msg{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:12px 22px;border-radius:4px;font-size:16px;max-width:75%;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+  #crosshair{position:absolute;top:50%;left:50%;width:6px;height:6px;border:2px solid rgba(255,255,255,.75);border-radius:50%;transform:translate(-50%,-50%)}
+  #interact{position:absolute;top:55%;left:50%;transform:translateX(-50%);font-size:15px;color:#ffd23c;opacity:0;transition:opacity .2s}
+  #mission{position:absolute;top:16px;right:18px;text-align:right;font-size:14px;max-width:260px;line-height:1.4}
+  #inventory{position:absolute;bottom:24px;left:18px;font-size:13px;opacity:.85}
+  #title-screen{position:fixed;inset:0;background:#0c0906;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50;cursor:pointer}
+  #title-screen h1{font-size:2.8rem;color:#d4af37;letter-spacing:5px;margin-bottom:8px;text-shadow:3px 3px 0 #000}
+  #title-screen p{color:#a89070;margin-bottom:28px}
+  .start-btn{border:2px solid #d4af37;padding:12px 36px;font-size:1.2rem}
+  #pause{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;z-index:40;flex-direction:column}
+  #pause h2{color:#d4af37;margin-bottom:20px}
 </style>
 </head>
 <body>
-  <div id="game">
-    <header>
-      <h1>OUTLAW'S RECKONING</h1>
-      <div class="subtitle">Wyoming Territory — 1899</div>
-    </header>
 
-    <div id="stats">
-      <div class="stat">💵 Soldi: <span id="money">47</span>$</div>
-      <div class="stat">❤️ Salute: <span id="health">100</span>%</div>
-      <div class="stat">⭐ Reputazione: <span id="rep">Neutra</span></div>
-    </div>
+<div id="title-screen">
+  <h1>OUTLAW'S RECKONING</h1>
+  <p>Wyoming Territory — 1899</p>
+  <div class="start-btn">Clicca per entrare nel mondo</div>
+  <p style="margin-top:40px;font-size:.85rem;color:#666;text-align:center;max-width:500px;line-height:1.6">
+    WASD muovi · Mouse guarda · Shift corri · F monta/smonta<br>
+    Click sinistro spara · E interagisci · M missioni · I inventario<br>
+    Esc pausa
+  </p>
+</div>
 
-    <div id="story"></div>
-    <div id="choices"></div>
-  </div>
+<div id="hud" style="display:none">
+  <div id="money">$ 47</div>
+  <div id="hp-bar"><div id="hp-fill"></div></div>
+  <div id="stamina-bar"><div id="stamina-fill"></div></div>
+  <div id="stars"></div>
+  <div id="weapon">Revolver<br><span id="ammo">12 / 36</span></div>
+  <div id="crosshair"></div>
+  <div id="interact">[E] Interagisci</div>
+  <div id="msg"></div>
+  <div id="mission"></div>
+  <div id="inventory">Inventario: Rivoltella, 36 proiettili</div>
+</div>
 
-<script>
-  // STATO DEL GIOCO
-  let state = {
-    money: 47,
-    health: 100,
-    reputation: 0, // -50 a +50
-    inventory: ["Rivoltella", "Coltello", "15 proiettili"],
-    horse: "Shadow",
-    location: "start",
-    flags: {}
-  };
+<div id="pause">
+  <h2>PAUSA</h2>
+  <p>Premi Esc per riprendere</p>
+</div>
 
-  const story = {
-    start: {
-      text: `Sei Caleb "Ash" Mercer.\n\nUna cicatrice sul collo e un passato che non riesce a seppellire. Hai lasciato la banda di "Black Jack" Harlan dopo la sparatoria di Valentine. Ora sei solo, con il tuo cavallo Shadow e una rivoltella che ha già sparato troppe volte.\n\nSei appena arrivato a Dustwood, una cittadina polverosa sul confine. La neve sta iniziando a cadere. Hai soldi per pochi giorni e una taglia di 250$ sulla testa.\n\nCosa fai?`,
-      choices: [
-        { text: "1. Entri nel Saloon", next: "saloon" },
-        { text: "2. Vai alla Stalla a controllare Shadow", next: "stalla" },
-        { text: "3. Ti dirigi verso la Chiesa", next: "chiesa" },
-        { text: "4. Esplori i dintorni (foresta e colline)", next: "foresta" },
-        { text: "5. Controlli la bacheca delle taglie", next: "bacheca" }
-      ]
-    },
-
-    saloon: {
-      text: `Il Saloon "The Rusty Spur" è pieno di fumo e di sguardi sospettosi. Il pianoforte suona una melodia stanca. Il barista, un uomo grasso con i baffi, ti fissa.\n\n"Nuovo in città, cowboy?"`,
-      choices: [
-        { text: "Ordina un whisky (2$)", next: "whisky", cost: 2 },
-        { text: "Chiedi lavoro o informazioni", next: "info_saloon" },
-        { text: "Siediti in un angolo e osserva", next: "osserva" },
-        { text: "Esci dal saloon", next: "start" }
-      ]
-    },
-
-    whisky: {
-      text: `Bevi il whisky. Ti scende caldo in gola. Il barista si avvicina e sussurra:\n\n"C'è un uomo di nome Silas che sta cercando pistoleri... ma non è gente buona. Lo trovi al vecchio mulino a nord della città."`,
-      choices: [
-        { text: "Ringrazia e esci", next: "start" },
-        { text: "Chiedi di più su Silas", next: "silas_info" }
-      ]
-    },
-
-    info_saloon: {
-      text: `Il barista abbassa la voce:\n\n"Lo sceriffo è corrotto. C'è una carrozza piena d'oro che passa tra tre giorni. Qualcuno sta organizzando una rapina... e cercano un quarto uomo."`,
-      choices: [
-        { text: "Interessante... dove posso saperne di più?", next: "rapina_info" },
-        { text: "Non sono interessato. Esci", next: "start" }
-      ]
-    },
-
-    osserva: {
-      text: `Noti un uomo seduto in fondo, cappello calato sugli occhi. Ha una cicatrice sull'occhio sinistro. Ti osserva a sua volta. Quando alzi lo sguardo, lui alza il bicchiere in un saluto silenzioso.`,
-      choices: [
-        { text: "Vai a parlargli", next: "uomo_cicatrice" },
-        { text: "Ignoralo e esci", next: "start" }
-      ]
-    },
-
-    stalla: {
-      text: `Shadow ti riconosce e sbuffa. È un bel cavallo nero, fedele. Il stalliere, un ragazzo di 16 anni, ti dice:\n\n"Il tuo cavallo ha bisogno di ferri nuovi. Costa 8 dollari."`,
-      choices: [
-        { text: "Fai ferrare Shadow (8$)", next: "ferri", cost: 8 },
-        { text: "Compra del fieno e acqua (3$)", next: "fieno", cost: 3 },
-        { text: "Accarezza Shadow e torna in città", next: "start" }
-      ]
-    },
-
-    ferri: {
-      text: `Shadow è pronto. Il stalliere ti dice anche:\n\n"Ho sentito che c'è un gruppo di banditi che si nasconde nelle colline a est. Hanno preso un carico di munizioni."`,
-      choices: [
-        { text: "Interessante... torna in città", next: "start" }
-      ]
-    },
-
-    fieno: {
-      text: `Shadow mangia contento. Ti senti un po' meglio.`,
-      choices: [
-        { text: "Torna in città", next: "start" }
-      ]
-    },
-
-    chiesa: {
-      text: `La chiesa è piccola e fredda. Padre Elias, un prete anziano, sta accendendo le candele.\n\n"Dio perdona anche gli uomini come te, figlio. Ma gli uomini... raramente."`,
-      choices: [
-        { text: "Chiedi rifugio per la notte", next: "rifugio" },
-        { text: "Confessati (racconta qualcosa del passato)", next: "confessione" },
-        { text: "Chiedi se conosce qualcuno di fidato", next: "prete_info" },
-        { text: "Esci", next: "start" }
-      ]
-    },
-
-    rifugio: {
-      text: `Padre Elias ti lascia dormire in sagrestia. Recuperì un po' di salute (+15).`,
-      choices: [
-        { text: "Ringrazia e torna in città la mattina dopo", next: "start", heal: 15 }
-      ]
-    },
-
-    confessione: {
-      text: `Racconti della sparatoria a Valentine. Il prete ascolta in silenzio, poi dice:\n\n"Il sangue chiama altro sangue. Ma puoi ancora scegliere un'altra strada."\n\nLa tua reputazione migliora leggermente.`,
-      choices: [
-        { text: "Esci dalla chiesa", next: "start", rep: 5 }
-      ]
-    },
-
-    prete_info: {
-      text: `"C'è una donna di nome Martha che gestisce la pensione. È onesta. E c'è un cacciatore di taglie di nome Cole che arriva ogni tanto... evita di farti vedere da lui."`,
-      choices: [
-        { text: "Torna in città", next: "start" }
-      ]
-    },
-
-    foresta: {
-      text: `La neve scricchiola sotto gli stivali. Nella foresta senti un ramo spezzarsi. Qualcuno ti sta osservando.`,
-      choices: [
-        { text: "Tirare fuori la pistola e chiamare", next: "incontro_foresta" },
-        { text: "Nasconderti e osservare", next: "nascondi" },
-        { text: "Tornare indietro verso Dustwood", next: "start" }
-      ]
-    },
-
-    incontro_foresta: {
-      text: `Esce un ragazzo di 14 anni, terrorizzato, con un fucile troppo grande per lui.\n\n"Non sparate! Sono solo... stavo cacciando. Mia madre è malata."`,
-      choices: [
-        { text: "Dargli 10$ e del cibo", next: "aiuto_ragazzo", cost: 10, rep: 10 },
-        { text: "Lasciarlo andare e tornare", next: "start" },
-        { text: "Minacciarlo per avere informazioni", next: "minaccia", rep: -10 }
-      ]
-    },
-
-    aiuto_ragazzo: {
-      text: `Il ragazzo ti guarda con occhi grandi. "Grazie, signore... Dio vi benedica."\n\nTi dice che ha visto degli uomini armati vicino al vecchio mulino.`,
-      choices: [
-        { text: "Tornare in città", next: "start" }
-      ]
-    },
-
-    minaccia: {
-      text: `Il ragazzo scappa urlando. Ti senti un po' peggio con te stesso.`,
-      choices: [
-        { text: "Tornare in città", next: "start" }
-      ]
-    },
-
-    nascondi: {
-      text: `Vedi tre uomini a cavallo passare a poca distanza. Uno di loro indossa un cappotto lungo e ha una voce familiare... è uno degli uomini di Black Jack.\n\nStanno cercando qualcuno.`,
-      choices: [
-        { text: "Seguirli silenziosamente", next: "segui" },
-        { text: "Tornare di corsa in città", next: "start" }
-      ]
-    },
-
-    bacheca: {
-      text: `La bacheca dello sceriffo è piena di volti.\n\n- Black Jack Harlan — 800$\n- "Ash" Mercer (TU) — 250$\n- Silas "Il Macellaio" — 400$\n\nSotto c'è un avviso: "Cercasi uomini di fiducia per lavoro speciale. Chiedere al mulino."`,
-      choices: [
-        { text: "Strappare il tuo manifesto", next: "strappa", rep: -5 },
-        { text: "Andare a investigare il mulino", next: "mulino" },
-        { text: "Tornare indietro", next: "start" }
-      ]
-    },
-
-    strappa: {
-      text: `Hai strappato il manifesto. Qualcuno potrebbe averti visto...`,
-      choices: [
-        { text: "Andare al mulino", next: "mulino" },
-        { text: "Tornare in città", next: "start" }
-      ]
-    },
-
-    mulino: {
-      text: `Il vecchio mulino è abbandonato. Dentro trovi Silas, un uomo grosso con una cicatrice sul collo e due pistoleri.\n\n"Caleb Mercer... o dovrei dire Ash. Hai lasciato la banda. Black Jack non è contento.\n\nMa io ho un'offerta. Una carrozza d'oro tra tre giorni. Mi serve un quarto uomo. 200$ subito e una parte del bottino."`,
-      choices: [
-        { text: "Accettare l'offerta", next: "accetta_rapina", money: 200 },
-        { text: "Rifiutare e andartene", next: "rifiuta" },
-        { text: "Provare a sparare per primo", next: "sparatoria" }
-      ]
-    },
-
-    accetta_rapina: {
-      text: `Silas ti dà 200$. "Ci vediamo qui tra due giorni all'alba. Non farmi pentire."\n\nHai appena scelto una strada pericolosa.`,
-      choices: [
-        { text: "Tornare a Dustwood", next: "start" }
-      ]
-    },
-
-    rifiuta: {
-      text: `Silas ride. "Come vuoi. Ma se cambi idea... sai dove trovarmi."\n\nEsci dal mulino.`,
-      choices: [
-        { text: "Tornare in città", next: "start" }
-      ]
-    },
-
-    sparatoria: {
-      text: `Tiri fuori la pistola... ma sei in inferiorità numerica. Una pallottola ti sfiora la spalla (-25 salute). Riesci a fuggire a cavallo, ma ora Silas ti vuole morto.`,
-      choices: [
-        { text: "Fuggire verso Dustwood", next: "start", health: -25, rep: -15 }
-      ]
-    },
-
-    // Finali semplificati per mantenere il codice gestibile
-    fine_onesto: {
-      text: `Hai scelto di non partecipare alla rapina e di aiutare le persone di Dustwood.\n\nCol tempo la taglia sulla tua testa scende. Un giorno Padre Elias ti offre lavoro onesto come stalliere.\n\nNon sei più un fuorilegge.\n\n— FINE: Il Cammino Onesto —`,
-      choices: []
-    },
-
-    fine_fuorilegge: {
-      text: `Hai seguito Silas. La rapina riesce... quasi. Nella fuga perdi Shadow e vieni ferito gravemente.\n\nVivi ancora come fuorilegge, ma la strada è sempre più buia.\n\n— FINE: La Strada del Sangue —`,
-      choices: []
-    }
-  };
-
-  // FUNZIONI DI GIOCO
-  function updateStats() {
-    document.getElementById("money").textContent = state.money;
-    document.getElementById("health").textContent = state.health;
-    
-    let repText = "Neutra";
-    if (state.reputation >= 20) repText = "Buona";
-    else if (state.reputation >= 5) repText = "Rispettata";
-    else if (state.reputation <= -20) repText = "Temuta";
-    else if (state.reputation <= -5) repText = "Sospetta";
-    
-    document.getElementById("rep").textContent = repText;
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
   }
+}
+</script>
 
-  function showScene(id) {
-    const scene = story[id];
-    if (!scene) return;
+<script type="module">
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-    let text = scene.text;
+// ===================== STATO GIOCO =====================
+const G = {
+  money: 47,
+  health: 100,
+  stamina: 100,
+  wanted: 0,          // 0-5 stelle
+  ammo: 12,
+  reserve: 36,
+  onHorse: false,
+  inventory: ["Rivoltella", "Coltello"],
+  currentMission: null,
+  missionsDone: [],
+  time: 10,           // ora del giorno (0-24)
+  msgTimer: 0,
+  interactable: null,
+  lastShot: 0,
+  horseSpeed: 0
+};
 
-    // Inventario
-    text += `\n\n<div class="inventory"><strong>Inventario:</strong> ${state.inventory.join(", ")} | Cavallo: ${state.horse}</div>`;
+// ===================== SCENA BASE =====================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87a0b8);
+scene.fog = new THREE.FogExp2(0x87a0b8, 0.009);
 
-    document.getElementById("story").innerHTML = text;
-    const choicesDiv = document.getElementById("choices");
-    choicesDiv.innerHTML = "";
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 800);
+camera.position.set(0, 1.7, 28);
 
-    if (scene.choices.length === 0) {
-      // Fine
-      const restart = document.createElement("div");
-      restart.id = "restart";
-      restart.innerHTML = `<button onclick="location.reload()">Ricomincia</button>`;
-      choicesDiv.appendChild(restart);
-      return;
-    }
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
 
-    scene.choices.forEach(choice => {
-      const btn = document.createElement("button");
-      btn.textContent = choice.text;
-      btn.onclick = () => {
-        // Controlli soldi
-        if (choice.cost && state.money < choice.cost) {
-          alert("Non hai abbastanza soldi!");
-          return;
-        }
-        if (choice.cost) state.money -= choice.cost;
-        if (choice.money) state.money += choice.money;
-        if (choice.health) state.health = Math.max(0, Math.min(100, state.health + choice.health));
-        if (choice.heal) state.health = Math.min(100, state.health + choice.heal);
-        if (choice.rep) state.reputation += choice.rep;
+// Luci
+const hemi = new THREE.HemisphereLight(0xffeeb8, 0x3a2a1a, 0.55);
+scene.add(hemi);
 
-        if (state.health <= 0) {
-          document.getElementById("story").innerHTML = `<div class="ending"><h2>Sei morto</h2><p>La tua storia finisce qui, nella neve di Dustwood.</p></div>`;
-          document.getElementById("choices").innerHTML = `<div id="restart"><button onclick="location.reload()">Ricomincia</button></div>`;
-          return;
-        }
+const sun = new THREE.DirectionalLight(0xfff0d0, 1.15);
+sun.position.set(50, 70, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 5;
+sun.shadow.camera.far = 250;
+sun.shadow.camera.left = sun.shadow.camera.bottom = -100;
+sun.shadow.camera.right = sun.shadow.camera.top = 100;
+scene.add(sun);
 
-        updateStats();
-        showScene(choice.next);
-      };
-      choicesDiv.appendChild(btn);
+const ambientNight = new THREE.AmbientLight(0x1a2030, 0);
+scene.add(ambientNight);
+
+// ===================== TERRENO =====================
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(500, 500, 80, 80),
+  new THREE.MeshStandardMaterial({color:0xc2a36b, roughness:0.92})
+);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Colline
+for(let i=0;i<25;i++){
+  const h = new THREE.Mesh(
+    new THREE.SphereGeometry(10+Math.random()*16, 7, 5),
+    new THREE.MeshStandardMaterial({color:0xb8955a, roughness:0.9})
+  );
+  h.position.set((Math.random()-0.5)*220, -5, (Math.random()-0.5)*220);
+  h.scale.y = 0.25 + Math.random()*0.35;
+  h.receiveShadow = true;
+  scene.add(h);
+}
+
+// Fiume semplice
+const river = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 220),
+  new THREE.MeshStandardMaterial({color:0x3a6a8a, roughness:0.3, metalness:0.2})
+);
+river.rotation.x = -Math.PI/2;
+river.position.set(-55, 0.05, 0);
+scene.add(river);
+
+// ===================== EDIFICI + INTERAZIONI =====================
+const buildings = [];
+const interactables = [];
+
+function createBuilding(x, z, w, d, h, color, name, interaction){
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({color, roughness:0.85})
+  );
+  body.position.y = h/2;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  group.add(body);
+
+  // tetto
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(Math.max(w,d)*0.72, 2.4, 4),
+    new THREE.MeshStandardMaterial({color:0x4a2e14})
+  );
+  roof.position.y = h + 1.2;
+  roof.rotation.y = Math.PI/4;
+  roof.castShadow = true;
+  group.add(roof);
+
+  group.position.set(x, 0, z);
+  scene.add(group);
+
+  const box = new THREE.Box3().setFromObject(group);
+  buildings.push({box, mesh:group});
+
+  if(interaction){
+    interactables.push({
+      pos: new THREE.Vector3(x, 0, z + d/2 + 0.8),
+      name,
+      action: interaction,
+      range: 3.2
     });
   }
+  return group;
+}
 
-  // AVVIA IL GIOCO
-  updateStats();
-  showScene("start");
+// Città Dustwood
+createBuilding(0, 0, 11, 9, 5.2, 0x8b5a2b, "Saloon", () => {
+  showMsg("Il barista ti serve un whisky. \"C'è lavoro al mulino se hai il coraggio.\"");
+  G.money = Math.max(0, G.money - 2);
+  G.health = Math.min(100, G.health + 8);
+});
+
+createBuilding(-20, 6, 8, 7, 4.2, 0x6b4423, "Negozio", () => {
+  if(G.money >= 12){
+    G.money -= 12;
+    G.reserve += 24;
+    G.ammo = Math.min(12, G.ammo + 6);
+    showMsg("Hai comprato munizioni (+24 riserva)");
+    updateHUD();
+  } else showMsg("Non hai abbastanza soldi (servono 12$)");
+});
+
+createBuilding(18, -5, 9, 8, 4.8, 0x7a4a28, "Banca", () => {
+  showMsg("La banca è chiusa. Forse di notte...");
+});
+
+createBuilding(-10, -18, 7, 10, 3.8, 0x5e3b1f, "Stalla", () => {
+  showMsg("Shadow è stato curato e ferrato. Pronto a galoppare.");
+  G.stamina = 100;
+});
+
+createBuilding(24, 14, 6, 6, 6.5, 0x4a3728, "Chiesa", () => {
+  showMsg("Padre Elias: \"Anche un fuorilegge può trovare redenzione.\"");
+  G.wanted = Math.max(0, G.wanted - 1);
+  G.reputation = (G.reputation || 0) + 5;
+});
+
+createBuilding(-28, -8, 7, 6, 4, 0x6e4525, "Ufficio Sceriffo", () => {
+  if(G.wanted > 0){
+    showMsg("Lo sceriffo ti riconosce! Fuggi!");
+    G.wanted = Math.min(5, G.wanted + 1);
+  } else {
+    showMsg("Lo sceriffo ti guarda sospettoso ma non fa nulla.");
+  }
+});
+
+// Mulino (missione)
+createBuilding(45, -35, 9, 7, 5, 0x5a3a20, "Vecchio Mulino", () => {
+  if(!G.missionsDone.includes("mulino")){
+    G.currentMission = {
+      id: "mulino",
+      title: "Lavoro al Mulino",
+      desc: "Silas ti offre 150$ per una rapina. Accetta?"
+    };
+    showMsg("Silas: \"200$ di anticipo e una parte del bottino. Accetti?\" (premi E di nuovo per accettare)");
+  } else {
+    showMsg("Il mulino è vuoto. Silas è sparito.");
+  }
+});
+
+// ===================== CAVALLI =====================
+function createHorse(){
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.7});
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.05, 0.75), mat);
+  body.position.y = 1.15; body.castShadow = true; g.add(body);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, 0.42), mat);
+  neck.position.set(0.95, 1.7, 0); neck.rotation.z = -0.45; g.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.38, 0.38), mat);
+  head.position.set(1.35, 2.05, 0); g.add(head);
+  const legMat = new THREE.MeshStandardMaterial({color:0x111});
+  [[0.65,0.32],[0.65,-0.32],[-0.65,0.32],[-0.65,-0.32]].forEach(([x,z])=>{
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,1.15), legMat);
+    leg.position.set(x, 0.57, z); leg.castShadow = true; g.add(leg);
+  });
+  g.position.set(9, 0, 14);
+  scene.add(g);
+  return g;
+}
+const horse = createHorse();
+
+// ===================== PLAYER =====================
+const player = new THREE.Group();
+const pBody = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.38, 1.05, 4, 8),
+  new THREE.MeshStandardMaterial({color:0x3a2a1a})
+);
+pBody.position.y = 0.95;
+player.add(pBody);
+player.position.set(0, 0, 26);
+scene.add(player);
+
+// ===================== NPC =====================
+const npcs = [];
+function createNPC(x, z, color){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.32, 0.9, 3, 6),
+    new THREE.MeshStandardMaterial({color})
+  );
+  body.position.y = 0.85; body.castShadow = true; g.add(body);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  npcs.push({
+    mesh: g,
+    dir: Math.random()*Math.PI*2,
+    speed: 0.8 + Math.random()*0.6,
+    timer: 0
+  });
+}
+createNPC(5, 8, 0x4a3a2a);
+createNPC(-12, -3, 0x5a4a3a);
+createNPC(15, 10, 0x3a2a1a);
+createNPC(-6, 15, 0x6a5a4a);
+
+// ===================== CONTROLLI =====================
+const controls = new PointerLockControls(camera, document.body);
+let keys = {};
+let paused = false;
+
+document.getElementById('title-screen').addEventListener('click', () => {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  controls.lock();
+  showMsg("Benvenuto a Dustwood. Esplora, parla, spara... e cerca di sopravvivere.");
+});
+
+controls.addEventListener('unlock', () => {
+  if(!paused){
+    document.getElementById('title-screen').style.display = 'flex';
+    document.getElementById('hud').style.display = 'none';
+  }
+});
+
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if(e.code === 'Escape'){
+    paused = !paused;
+    document.getElementById('pause').style.display = paused ? 'flex' : 'none';
+    if(paused) controls.unlock();
+    else controls.lock();
+  }
+  if(e.code === 'KeyF') toggleHorse();
+  if(e.code === 'KeyE') doInteract();
+  if(e.code === 'KeyR') reload();
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+document.addEventListener('mousedown', e => {
+  if(e.button === 0 && controls.isLocked && !paused) shoot();
+});
+
+// ===================== SISTEMI =====================
+function showMsg(txt, t=4){
+  const el = document.getElementById('msg');
+  el.textContent = txt;
+  el.style.opacity = 1;
+  G.msgTimer = t;
+}
+
+function updateHUD(){
+  document.getElementById('money').textContent = `$ ${G.money}`;
+  document.getElementById('hp-fill').style.width = G.health + '%';
+  document.getElementById('stamina-fill').style.width = G.stamina + '%';
+  document.getElementById('ammo').textContent = `${G.ammo} / ${G.reserve}`;
+  document.getElementById('stars').textContent = '★'.repeat(G.wanted) + '☆'.repeat(5-G.wanted);
+  document.getElementById('inventory').textContent = 'Inventario: ' + G.inventory.join(', ') + ` | ${G.reserve} proiettili`;
+  if(G.currentMission){
+    document.getElementById('mission').innerHTML = `<b>${G.currentMission.title}</b><br>${G.currentMission.desc}`;
+  } else {
+    document.getElementById('mission').textContent = '';
+  }
+}
+
+function toggleHorse(){
+  const dist = camera.position.distanceTo(horse.position);
+  if(dist < 4.5){
+    G.onHorse = !G.onHorse;
+    player.visible = !G.onHorse;
+    showMsg(G.onHorse ? "Sei salito su Shadow" : "Sei sceso dal cavallo");
+    if(!G.onHorse){
+      player.position.copy(horse.position);
+      player.position.x += 1.8;
+    }
+  } else showMsg("Avvicinati di più a Shadow");
+}
+
+function doInteract(){
+  if(!G.interactable) return;
+  G.interactable.action();
+  // Accettazione missione mulino
+  if(G.interactable.name === "Vecchio Mulino" && G.currentMission && !G.missionsDone.includes("mulino")){
+    G.money += 150;
+    G.missionsDone.push("mulino");
+    G.currentMission = null;
+    G.wanted = Math.min(5, G.wanted + 2);
+    showMsg("Hai accettato il lavoro. Anticipo di 150$. Ora sei ricercato.");
+  }
+}
+
+function reload(){
+  if(G.ammo < 12 && G.reserve > 0){
+    const need = 12 - G.ammo;
+    const take = Math.min(need, G.reserve);
+    G.ammo += take;
+    G.reserve -= take;
+    showMsg("Ricarica...");
+    updateHUD();
+  }
+}
+
+function shoot(){
+  const now = performance.now();
+  if(now - G.lastShot < 380 || G.ammo <= 0) return;
+  G.lastShot = now;
+  G.ammo--;
+  updateHUD();
+
+  // Raycast
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(0,0), camera);
+  const hits = ray.intersectObjects(scene.children, true);
+
+  // Muzzle flash
+  const flash = new THREE.PointLight(0xffaa44, 3, 8);
+  flash.position.copy(camera.position);
+  flash.position.add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(1.2));
+  scene.add(flash);
+  setTimeout(() => scene.remove(flash), 60);
+
+  // Colpisci NPC
+  for(const h of hits){
+    const npc = npcs.find(n => n.mesh === h.object.parent || n.mesh === h.object);
+    if(npc){
+      scene.remove(npc.mesh);
+      npcs.splice(npcs.indexOf(npc), 1);
+      G.wanted = Math.min(5, G.wanted + 1);
+      G.money += 15;
+      showMsg("Hai abbattuto qualcuno. +1 ricercato");
+      break;
+    }
+  }
+  if(G.ammo === 0) showMsg("Caricatore vuoto! Premi R per ricaricare");
+}
+
+// Collisioni semplici
+function checkCollision(pos){
+  const p = new THREE.Vector3(pos.x, 1, pos.z);
+  for(const b of buildings){
+    if(b.box.containsPoint(p)) return true;
+  }
+  return false;
+}
+
+// ===================== LOOP =====================
+const clock = new THREE.Clock();
+const velocity = new THREE.Vector3();
+const direction = new THREE.Vector3();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // Ciclo giorno/notte
+  G.time = (G.time + dt * 0.15) % 24;
+  const dayFactor = Math.max(0, Math.sin((G.time-6)/24 * Math.PI*2));
+  sun.intensity = 0.25 + dayFactor * 1.0;
+  hemi.intensity = 0.25 + dayFactor * 0.45;
+  ambientNight.intensity = 1 - dayFactor;
+  const sky = new THREE.Color().setHSL(0.58, 0.35, 0.25 + dayFactor*0.45);
+  scene.background.copy(sky);
+  scene.fog.color.copy(sky);
+
+  if(controls.isLocked && !paused){
+    // Movimento
+    velocity.x -= velocity.x * 7 * dt;
+    velocity.z -= velocity.z * 7 * dt;
+
+    direction.z = Number(keys['KeyW']) - Number(keys['KeyS']);
+    direction.x = Number(keys['KeyD']) - Number(keys['KeyA']);
+    direction.normalize();
+
+    const baseSpeed = G.onHorse ? 11 : 4.2;
+    const sprintMul = (keys['ShiftLeft'] && G.stamina > 5) ? 1.7 : 1;
+    if(keys['ShiftLeft'] && (keys['KeyW']||keys['KeyS']||keys['KeyA']||keys['KeyD'])){
+      G.stamina = Math.max(0, G.stamina - 18*dt);
+    } else {
+      G.stamina = Math.min(100, G.stamina + 12*dt);
+    }
+
+    const speed = baseSpeed * sprintMul;
+    if(direction.z !== 0) velocity.z -= direction.z * speed * 14 * dt;
+    if(direction.x !== 0) velocity.x -= direction.x * speed * 14 * dt;
+
+    const oldPos = camera.position.clone();
+    controls.moveRight(-velocity.x * dt);
+    controls.moveForward(-velocity.z * dt);
+
+    // Collisione
+    if(checkCollision(camera.position)){
+      camera.position.copy(oldPos);
+    }
+
+    // Limiti
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -120, 120);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -120, 120);
+    camera.position.y = G.onHorse ? 2.55 : 1.7;
+
+    // Sincronizza cavallo / player
+    if(G.onHorse){
+      horse.position.x = camera.position.x;
+      horse.position.z = camera.position.z;
+      horse.rotation.y = camera.rotation.y + Math.PI;
+    } else {
+      player.position.x = camera.position.x;
+      player.position.z = camera.position.z;
+    }
+
+    // Interazione
+    let closest = null, minD = 999;
+    for(const i of interactables){
+      const d = camera.position.distanceTo(i.pos);
+      if(d < i.range && d < minD){ minD = d; closest = i; }
+    }
+    G.interactable = closest;
+    document.getElementById('interact').style.opacity = closest ? 1 : 0;
+    if(closest) document.getElementById('interact').textContent = `[E] ${closest.name}`;
+  }
+
+  // NPC AI semplice
+  npcs.forEach(n => {
+    n.timer -= dt;
+    if(n.timer <= 0){
+      n.dir += (Math.random()-0.5)*1.8;
+      n.timer = 2 + Math.random()*3;
+    }
+    n.mesh.position.x += Math.sin(n.dir) * n.speed * dt;
+    n.mesh.position.z += Math.cos(n.dir) * n.speed * dt;
+    n.mesh.rotation.y = n.dir;
+  });
+
+  // Messaggi
+  if(G.msgTimer > 0){
+    G.msgTimer -= dt;
+    if(G.msgTimer <= 0) document.getElementById('msg').style.opacity = 0;
+  }
+
+  // Wanted decay lento
+  if(G.wanted > 0 && Math.random() < 0.0008) G.wanted--;
+
+  updateHUD();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+animate();
 </script>
 </body>
 </html>
