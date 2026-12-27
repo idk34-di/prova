@@ -93,15 +93,13 @@ body.touch #shop{top:48%}
 <div id="mission" class="hud"></div><div id="clock" class="hud"></div><div id="cross" class="hud"></div>
 <div id="end"><div><h1 id="endt">WASTED</h1><p id="endp">Premi R per ripartire</p></div></div>
 <div id="rot">Ruota il telefono in orizzontale</div>
-<div id="over"><div><h1>FRONTIERA 3D</h1><p id="startp">Clicca per giocare</p>
-<p class="pc">WASD muovi · mouse guarda · click spara · N scegli una missione · 1-8 scegli l'arma · 0 pugni · rotella cambia arma · E corri · Spazio salta</p><p class="pc">Q monta/smonta una carovana · F entra, raccogli pelli o interagisci · X mangia carne · R ricarica · M mappa (clicca un luogo per impostare la meta)</p>
-<p class="tc" style="display:none">Telefono: ruota in orizzontale · joystick a sinistra · trascina a destra per guardare · SPARA, SALTA, CORRI, CAROVANA, ENTRA · barra in alto: ARMA, PUGNI, MISSIONE, R, MAPPA, PAUSA · tocca i luoghi sulla mappa per impostare una meta</p>
-<p>Compra munizioni e vestiti in paese. Di notte e sotto la pioggia copriti per non morire di freddo. Caccia mucche e pecore, raccogli le pelli e vendile al negozio. I testimoni possono avvertire lo sceriffo. Nella palude ci sono alligatori.</p></div></div>
+<div id="over"><div><p id="startp">Clicca per continuare</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),fadeEl=$('fade');
 const TOUCH=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);
 if(TOUCH){document.body.classList.add('touch');for(const e of document.querySelectorAll('.pc'))e.style.display='none';for(const e of document.querySelectorAll('.tc'))e.style.display='block';$('startp').textContent='Tocca per giocare';$('endp').textContent='Tocca lo schermo per ripartire'}
+$('over').style.display='none';
 const rnd=n=>Math.floor(Math.random()*n),rf=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 const sst=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const angd=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
@@ -899,7 +897,7 @@ function addDecor(k){const r=ROOMS.casa,B=(sx,sy,sz,x,y,z,c)=>{const m=new THREE
  if(k===2){B(3.4,.6,4.4,-5,.5,-4,0x3a3a8a);B(3.4,.7,.3,-5,.9,-6.2,0x2a2a6a)}}
 
 // ---------- STATO ----------
-const keys=new Set();let mouseDown=false,clicked=false,paused=true,fine=null,T=0,CT=342.9,hour=10,flashT=0,mission=null,msgT=0,spPed=0,spTra=0,spPol=0,spHeli=0,spPat=0,blockT=10,recT=0,parkT=0,rumore=0,copT=0,guastoT=6,lightT=0,jamT=0,vanT=40,ltn=0,bigOn=false,lastZone='Frontiera',zoneT=0,crimeReportT=-10,missionChoice=-1;
+const keys=new Set();let mouseDown=false,clicked=false,paused=false,fine=null,T=0,CT=342.9,hour=10,flashT=0,mission=null,msgT=0,spPed=0,spTra=0,spPol=0,spHeli=0,spPat=0,blockT=10,recT=0,parkT=0,rumore=0,copT=0,guastoT=6,lightT=0,jamT=0,vanT=40,ltn=0,bigOn=false,lastZone='Frontiera',zoneT=0,crimeReportT=-10,missionChoice=-1;
 const weather={cur:0,tgt:0,timer:rf(150,360)};
 const ARMI=[{n:'Revolver',cd:.38,pel:1,disp:.01,dmg:36,mag:6,ric:1.2,auto:false,rng:90},{n:'Mitra',cd:.085,pel:1,disp:.03,dmg:12,mag:30,ric:1.6,auto:true,rng:80},{n:'Fucile',cd:.75,pel:8,disp:.06,dmg:14,mag:6,ric:2.2,auto:false,rng:45},{n:'Dinamite',cd:.7,pel:0,disp:0,dmg:0,mag:9,ric:0,auto:false,rng:0},{n:'Granate',cd:.5,pel:0,disp:0,dmg:0,mag:20,ric:0,auto:false,rng:0},{n:'Lanciarazzi',cd:1.2,pel:0,disp:0,dmg:0,mag:9,ric:0,auto:false,rng:0},{n:'Cecchino',cd:1.1,pel:1,disp:0,dmg:100,mag:5,ric:2,auto:false,rng:260}];
 const G={x:90,z:91,y:.25,vy:0,ang:-Math.PI/2,hp:100,armor:0,car:null,w:0,fists:false,ammo:[6,0,0,0,0,0,0],reserve:[0,0,0,0,0,0,0],has:[true,false,false,false,false,false,false],reloadCount:0,cd:0,ric:0,aimT:0,money:0,bank:0,pelts:0,meat:0,cold:0,wanted:0,stars:0,heat:false,walk:0,imm:0,arr:0,noDmg:0,fcd:0,kills:0,consegne:0,inside:null,room:null,rx:0,rz:0,ride:null,sc:null,escR:100,rob:null,nav:null,
@@ -1781,11 +1779,12 @@ $('over').addEventListener('click',()=>{audio();
  else renderer.domElement.requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>{if(TOUCH)return;paused=document.pointerLockElement!==renderer.domElement;$('over').style.display=paused?'flex':'none';if(paused){keys.clear();mouseDown=false;cam.zoom=false}});
 addEventListener('mousemove',e=>{if(paused||TOUCH)return;const k=cam.zoom&&(G.w===6||G.w===7)?.35:1;cam.yaw-=e.movementX*.0022*k;cam.pitch=cl(cam.pitch+e.movementY*.0022*k,-.35,1.1)});
-addEventListener('mousedown',e=>{if(paused||TOUCH)return;if(e.button===0){mouseDown=true;clicked=true}else if(e.button===2)cam.zoom=true});
+addEventListener('mousedown',e=>{if(!TOUCH&&!document.pointerLockElement){renderer.domElement.requestPointerLock();return}if(paused||TOUCH)return;if(e.button===0){mouseDown=true;clicked=true}else if(e.button===2)cam.zoom=true});
 addEventListener('mouseup',e=>{if(TOUCH)return;if(e.button===0)mouseDown=false;else if(e.button===2)cam.zoom=false});
 
 // ---------- INPUT (telefono) ----------
 if(TOUCH){
+ $('over').style.display='none';
  const tUI=document.createElement('div');document.body.appendChild(tUI);
  const buttons=[];
  const key=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,bubbles:true}));
