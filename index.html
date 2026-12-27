@@ -3,58 +3,56 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Outlaw's Reckoning</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
-*{box-sizing:border-box;margin:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#9fc6dc;color:#f2dfb6;font-family:'Special Elite',monospace;touch-action:none}
-canvas{display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6df;color:#f5dfb2;font-family:Georgia,serif}
 #game{position:fixed;inset:0}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:1px 2px 3px #24180e}
-#money{position:absolute;top:15px;left:15px;color:#ffda70;font-size:21px}
-#stats{position:absolute;top:48px;left:15px;width:155px}
-.bar{height:10px;border:1px solid #3e3022;background:#44372b;margin:4px 0}
+canvas{display:block}
+#start{position:fixed;inset:0;z-index:20;background:linear-gradient(#293d3d,#17130e);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+#start h1{font-size:clamp(28px,7vw,50px);color:#e8c17c}
+#start p{color:#e4d5b5}
+button{font-family:Georgia,serif;cursor:pointer}
+#start button{background:#53351e;color:#ffe0a2;border:2px solid #d2a35e;padding:15px 25px;font-size:18px}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:1px 2px 3px #21170d}
+#money{position:absolute;top:15px;left:15px;color:#ffdc76;font-size:21px}
+#stats{position:absolute;top:48px;left:15px;width:150px}
+.bar{height:10px;background:#30251b;border:1px solid #c5a36d;margin:5px 0}
 .fill{height:100%;width:100%}
-#health{background:#bd3430}#stamina{background:#d6b64c}
-#wanted{position:absolute;top:78px;left:15px;color:#ffcf50}
-#mission{position:absolute;top:15px;right:14px;text-align:right;color:#ffcf69;font-size:13px}
-#weapon{position:absolute;right:15px;bottom:15px;text-align:right;font-size:14px}
-#message{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);background:#20170ddd;border:1px solid #c69b52;padding:10px 14px;max-width:85%;text-align:center;opacity:0;transition:.2s}
-#hint{position:absolute;top:55%;left:50%;transform:translateX(-50%);background:#21180ddd;padding:8px 12px;opacity:0}
-#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff0c0;border-radius:50%;transform:translate(-50%,-50%)}
-#mini{position:absolute;left:14px;bottom:15px;width:125px;height:125px;border:3px solid #b78b4b;background:#241d16}
-#mini canvas{width:100%;height:100%}
-#controls{position:fixed;inset:0;pointer-events:none;display:none}
-#stick{position:absolute;bottom:30px;left:24px;width:112px;height:112px;border:2px solid #e0c18a88;border-radius:50%;background:#251d1633;pointer-events:auto}
-#nub{position:absolute;left:33px;top:33px;width:42px;height:42px;border-radius:50%;background:#e5d0a477}
-.btn{position:absolute;pointer-events:auto;border:2px solid #c49a54;background:#291e16dd;color:#f1d7a3;border-radius:50%;width:65px;height:65px;display:grid;place-items:center;text-align:center;font-size:11px;padding:4px}
-#shoot{right:18px;bottom:32px;width:76px;height:76px;background:#713323e8}
-#interact{right:100px;bottom:38px}
-#run{right:28px;bottom:130px}
-#horse{right:105px;bottom:125px}
-#reload{right:185px;bottom:38px}
-#mapBtn{position:absolute;right:16px;top:95px;pointer-events:auto;border:1px solid #d5ad69;background:#261c15e8;color:#f5d69c;padding:10px}
-#mapScreen{display:none;position:fixed;inset:0;background:#17140feF;z-index:30;padding:18px;color:#f2dfb6}
-#mapScreen h2{text-align:center;color:#e8c477;margin:5px}
-#bigMap{width:min(92vw,75vh);height:min(92vw,75vh);display:block;margin:12px auto;border:3px solid #bd9556;background:#827451;touch-action:pan-x pan-y}
-#mapClose{display:block;margin:10px auto;padding:10px 25px;background:#493322;color:#ffe0a3;border:1px solid #c79c58;font:inherit}
-#mapHelp{text-align:center;font-size:12px}
-#fade{position:fixed;inset:0;background:#080604;opacity:0;pointer-events:none;z-index:25;transition:opacity .45s}
-#start{position:fixed;inset:0;z-index:50;background:linear-gradient(#1b211d,#090907);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#start h1{font-size:clamp(28px,7vw,48px);color:#e4bd6e;letter-spacing:3px}
-#start p{margin:18px;color:#d4c09a}
-#start button{font:inherit;background:#38271a;color:#f4d18c;border:2px solid #c49b58;padding:15px 28px}
-#interior{display:none}
+#health{background:#c43c32}#stamina{background:#d3b44f}
+#wanted{position:absolute;top:80px;left:15px;font-size:13px}
+#mission{position:absolute;right:15px;top:15px;text-align:right;font-size:13px;color:#f1ce7b}
+#weapon{position:absolute;right:15px;bottom:15px;text-align:right}
+#mini{position:absolute;bottom:15px;left:15px;width:120px;height:120px;border:3px solid #bd9556;background:#716343}
+#message{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);background:#20170eee;padding:12px;border:1px solid #c49a58;text-align:center;max-width:85%;opacity:0}
+#hint{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);background:#21180ddd;padding:9px;opacity:0;text-align:center}
+#mapBtn{position:absolute;right:15px;top:105px;pointer-events:auto;background:#302116;color:#f5d69c;border:1px solid #c49a58;padding:10px}
+#mapScreen{display:none;position:fixed;inset:0;z-index:30;background:#17140f;padding:12px;text-align:center}
+#mapScreen h2{color:#e8c477}
+#bigMap{width:min(90vw,75vh);height:min(90vw,75vh);margin:auto;border:3px solid #bd9556;touch-action:pan-x pan-y}
+#mapClose{display:block;margin:8px auto;padding:10px 24px;background:#493322;color:#ffe0a3;border:1px solid #c79c58}
+#controls{display:none;position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;bottom:25px;left:20px;width:115px;height:115px;border:2px solid #e0c18a99;border-radius:50%;background:#251d1644;pointer-events:auto}
+#nub{position:absolute;left:34px;top:34px;width:43px;height:43px;border-radius:50%;background:#e5d0a488}
+.btn{position:absolute;width:66px;height:66px;border-radius:50%;background:#291e16e8;border:2px solid #c49a54;color:#ffe0a2;display:grid;place-items:center;text-align:center;font-size:11px;padding:4px;pointer-events:auto}
+#shoot{right:15px;bottom:25px;background:#713323}
+#interact{right:92px;bottom:35px}
+#run{right:25px;bottom:110px}
+#horseBtn{right:100px;bottom:115px}
+#reload{right:175px;bottom:35px}
+#fade{position:fixed;inset:0;background:#080604;opacity:0;pointer-events:none;z-index:15;transition:opacity .4s}
 </style>
 </head>
 <body>
+
 <div id="game"></div>
 
 <div id="start">
 <h1>OUTLAW'S RECKONING</h1>
 <p>Dustwood County — 1899</p>
-<button id="startBtn">ENTRA NEL MONDO</button>
+<p id="loading">Caricamento del mondo...</p>
+<button id="startBtn" disabled>CARICAMENTO...</button>
 </div>
 
 <div id="hud">
@@ -65,44 +63,61 @@ canvas{display:block}
 </div>
 <div id="wanted">Ricercato: ☆☆☆☆☆</div>
 <div id="mission">MISSIONE<br>Esplora Dustwood</div>
-<div id="weapon">COLT REVOLVER<br><span id="ammo">12 / 36</span></div>
-<div id="cross"></div>
-<div id="hint"></div>
+<div id="weapon">COLT REVOLVER<br>12 / 36</div>
+<div id="mini"><canvas id="miniCanvas" width="120" height="120"></canvas></div>
 <div id="message"></div>
-<div id="mini"><canvas id="miniCanvas" width="125" height="125"></canvas></div>
+<div id="hint"></div>
 <button id="mapBtn">MAPPA</button>
 </div>
 
 <div id="controls">
 <div id="stick"><div id="nub"></div></div>
 <div class="btn" id="shoot">SPARA</div>
-<div class="btn" id="interact">INTERAGISCI</div>
+<div class="btn" id="interact">AZIONE</div>
 <div class="btn" id="run">CORRI</div>
-<div class="btn" id="horse">CAVALCA</div>
+<div class="btn" id="horseBtn">CAVALLO</div>
 <div class="btn" id="reload">RICARICA</div>
 </div>
 
 <div id="mapScreen">
 <h2>MAPPA DI DUSTWOOD</h2>
 <canvas id="bigMap" width="700" height="700"></canvas>
-<div id="mapHelp">Tocca un punto della mappa per impostare la destinazione.</div>
+<p>Tocca la mappa per scegliere una destinazione.</p>
 <button id="mapClose">TORNA AL GIOCO</button>
 </div>
 <div id="fade"></div>
 
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
 </script>
+
 <script type="module">
 import * as THREE from 'three';
 
-/* CONFIGURAZIONE */
+/* AVVIO E GESTIONE ERRORI */
+const loading=document.getElementById('loading');
+const startButton=document.getElementById('startBtn');
+
+window.addEventListener('error',e=>{
+ loading.textContent='Errore: '+e.message;
+ startButton.textContent='RICARICA LA PAGINA';
+ startButton.disabled=false;
+ startButton.onclick=()=>location.reload();
+});
+
+try {
+
+/* SCENA */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9fc6df);
-scene.fog=new THREE.Fog(0x9fc6df,150,360);
+scene.fog=new THREE.Fog(0x9fc6df,180,380);
 
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
-camera.position.set(0,2,20);
+camera.position.set(0,2,30);
 camera.rotation.order='YXZ';
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -113,40 +128,54 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.35;
-document.querySelector('#game').appendChild(renderer.domElement);
+document.getElementById('game').appendChild(renderer.domElement);
 
-/* LUCI: GIORNO SEMPRE LEGGIBILE */
-scene.add(new THREE.HemisphereLight(0xd8efff,0x89724d,2.0));
-scene.add(new THREE.AmbientLight(0xffffff,.75));
+/* ILLUMINAZIONE */
+scene.add(new THREE.HemisphereLight(0xd8efff,0x89724d,2));
+scene.add(new THREE.AmbientLight(0xffffff,.8));
+
 const sun=new THREE.DirectionalLight(0xffedc9,2.5);
 sun.position.set(-80,120,70);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-160;
-sun.shadow.camera.right=160;
-sun.shadow.camera.top=160;
-sun.shadow.camera.bottom=-160;
 scene.add(sun);
 
-const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness,flatShading:true});
-const groundMat=mat(0x9b865d);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),groundMat);
+const material=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness,flatShading:true});
+
+/* TERRENO */
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(500,500),
+ material(0x9b865d)
+);
 ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
-const player={x:0,z:30,health:100,stamina:100,money:67,wanted:0,bounty:0,ammo:12,reserve:36,weapon:'Colt Revolver',horse:false,inside:null};
-let yaw=0,pitch=0,keys={},moving=false,shootCooldown=0;
-let messageTimer=0,activeTarget=null,destination=null;
+/* DATI GIOCATORE */
+const player={
+ x:0,z:30,health:100,stamina:100,money:67,
+ wanted:0,bounty:0,ammo:12,reserve:36,
+ weapon:'Colt Revolver',onHorse:false,inside:null
+};
+
+let yaw=0,pitch=0;
+let keys={};
+let destination=null;
+let messageTimer=0;
+let lastBuilding=null;
+
 const clock=new THREE.Clock();
-const buildings=[],people=[],animals=[],caravans=[],bullets=[];
-const colliders=[];
-const rand=(a,b)=>a+Math.random()*(b-a);
+const buildings=[];
+const people=[];
+const animals=[];
+const caravans=[];
 
 /* STRADE */
 function road(x,z,w,d,rotation=0){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),mat(0x6a573b));
- m.position.set(x,.04,z);m.rotation.y=rotation;m.receiveShadow=true;scene.add(m);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),material(0x715b3d));
+ m.position.set(x,.04,z);
+ m.rotation.y=rotation;
+ scene.add(m);
 }
 road(0,0,10,250);
 road(-45,0,7,190,Math.PI/2);
@@ -156,348 +185,456 @@ road(0,65,8,100,Math.PI/2);
 road(-55,-55,6,95,-.65);
 road(50,45,6,95,-.7);
 
-/* FIUMI E LAGO */
+/* FIUMI */
 function river(x,z,w,d,rotation=0){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d),new THREE.MeshStandardMaterial({color:0x397d9b,roughness:.25,metalness:.1}));
- m.position.set(x,.12,z);m.rotation.y=rotation;scene.add(m);
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,.16,d),
+  new THREE.MeshStandardMaterial({color:0x397d9b,roughness:.25})
+ );
+ m.position.set(x,.12,z);
+ m.rotation.y=rotation;
+ scene.add(m);
 }
 river(-80,0,12,270);
 river(80,0,11,270);
 river(0,-95,250,10);
 river(0,95,250,10);
-const lake=new THREE.Mesh(new THREE.CircleGeometry(22,32),new THREE.MeshStandardMaterial({color:0x3f8eaa,roughness:.2}));
-lake.rotation.x=-Math.PI/2;lake.position.set(105,.14,-95);scene.add(lake);
+
+/* LAGO */
+const lake=new THREE.Mesh(
+ new THREE.CircleGeometry(22,32),
+ new THREE.MeshStandardMaterial({color:0x3f8eaa,roughness:.2})
+);
+lake.rotation.x=-Math.PI/2;
+lake.position.set(105,.14,-95);
+scene.add(lake);
 
 /* PONTI */
 function bridge(x,z,rotation=0){
  const g=new THREE.Group();
- const deck=new THREE.Mesh(new THREE.BoxGeometry(18,.8,13),mat(0x68472a));
- deck.position.y=.6;g.add(deck);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(18,.8,13),material(0x68472a));
+ deck.position.y=.6;
+ g.add(deck);
  for(let i=0;i<8;i++){
-  const plank=new THREE.Mesh(new THREE.BoxGeometry(2,.12,12),mat(0x987044));
-  plank.position.set(-7+i*2,1.05,0);g.add(plank);
+  const plank=new THREE.Mesh(new THREE.BoxGeometry(2,.12,12),material(0x987044));
+  plank.position.set(-7+i*2,1.05,0);
+  g.add(plank);
  }
  for(const s of [-1,1]){
-  const rail=new THREE.Mesh(new THREE.BoxGeometry(18,.5,.35),mat(0x50331e));
-  rail.position.set(0,1.7,s*5.7);g.add(rail);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(18,.5,.35),material(0x50331e));
+  rail.position.set(0,1.7,s*5.7);
+  g.add(rail);
  }
- g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);
+ g.position.set(x,0,z);
+ g.rotation.y=rotation;
+ scene.add(g);
 }
-bridge(-80,-48);bridge(80,35);bridge(0,95,Math.PI/2);
+bridge(-80,-48);
+bridge(80,35);
+bridge(0,95,Math.PI/2);
 
 /* COLLINE E MONTAGNE */
-function hill(x,z,sx,sy,sz,color=0x81704e){
- const m=new THREE.Mesh(new THREE.SphereGeometry(1,7,5),mat(color));
- m.position.set(x,sy*.15,z);m.scale.set(sx,sy,sz);m.castShadow=true;scene.add(m);
+function hill(x,z,sx,sy,sz){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,7,5),material(0x81704e));
+ m.position.set(x,sy*.15,z);
+ m.scale.set(sx,sy,sz);
+ scene.add(m);
 }
-for(let i=0;i<20;i++)hill(rand(-145,145),rand(-145,145),rand(7,18),rand(3,8),rand(7,17));
+for(let i=0;i<25;i++){
+ hill(Math.random()*300-150,Math.random()*300-150,8,5,12);
+}
 function mountain(x,z,h){
- const geo=new THREE.ConeGeometry(h*.65,h,5);
- const m=new THREE.Mesh(geo,mat(0x77766d));
- m.position.set(x,h/2,z);m.castShadow=true;scene.add(m);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(h*.22,h*.3,5),mat(0xd7d3c7));
- cap.position.set(x,h*.87,z);scene.add(cap);
+ const m=new THREE.Mesh(new THREE.ConeGeometry(h*.65,h,5),material(0x77766d));
+ m.position.set(x,h/2,z);
+ scene.add(m);
 }
-mountain(-145,-130,65);mountain(140,130,80);
+mountain(-145,-130,65);
+mountain(140,130,80);
 
 /* ALBERI */
 function tree(x,z){
  const g=new THREE.Group();
- const trunk=new THREE.Mesh(new THREE.BoxGeometry(.65,3,.65),mat(0x59402a));
- trunk.position.y=1.5;g.add(trunk);
+ const trunk=new THREE.Mesh(new THREE.BoxGeometry(.65,3,.65),material(0x59402a));
+ trunk.position.y=1.5;
+ g.add(trunk);
  for(let i=0;i<3;i++){
-  const leaves=new THREE.Mesh(new THREE.ConeGeometry(2.2-i*.35,3,5),mat(0x405b36));
-  leaves.position.y=3.1+i*1.25;g.add(leaves);
+  const leaves=new THREE.Mesh(new THREE.ConeGeometry(2.2-i*.35,3,5),material(0x405b36));
+  leaves.position.y=3.1+i*1.25;
+  g.add(leaves);
  }
- g.position.set(x,0,z);scene.add(g);
+ g.position.set(x,0,z);
+ scene.add(g);
 }
 for(let i=0;i<100;i++){
- const x=rand(-180,180),z=rand(-180,180);
+ const x=Math.random()*360-180,z=Math.random()*360-180;
  if(Math.abs(x)<65&&Math.abs(z)<65)continue;
  tree(x,z);
 }
 
-/* CASE: TETTI A DUE FALDE SOLIDI */
-function createRoof(w,d,h){
- const shape=new THREE.Shape();
- shape.moveTo(-w/2,0);
- shape.lineTo(0,h);
- shape.lineTo(w/2,0);
- shape.lineTo(-w/2,0);
- const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false});
- geo.translate(0,0,-d/2);
- const roof=new THREE.Mesh(geo,mat(0x38251a));
- roof.castShadow=true;
- return roof;
-}
-function signTexture(text){
- const c=document.createElement('canvas');c.width=512;c.height=128;
+/* INSEGNE */
+function signMaterial(text){
+ const c=document.createElement('canvas');
+ c.width=512;c.height=128;
  const ctx=c.getContext('2d');
  ctx.fillStyle='#4a2d19';ctx.fillRect(0,0,512,128);
  ctx.strokeStyle='#d5ad68';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);
- ctx.fillStyle='#ffe0a0';ctx.font='bold 54px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(text.toUpperCase(),256,65);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ ctx.fillStyle='#ffe0a0';ctx.font='bold 54px Georgia';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(text,256,65);
+ const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;
  return new THREE.MeshBasicMaterial({map:t});
 }
-function building(name,x,z,w,d,h,color,kind){
+
+/* EDIFICI CON TETTI A FALDE */
+function makeBuilding(name,x,z,w,d,h,color,kind){
  const g=new THREE.Group();
- const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
- walls.position.y=h/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
 
- const roof=createRoof(w+1,d+1,2.4);
- roof.position.y=h;g.add(roof);
+ const walls=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  material(color)
+ );
+ walls.position.y=h/2;
+ walls.castShadow=true;
+ g.add(walls);
 
- const door=new THREE.Mesh(new THREE.BoxGeometry(1.15,2,.15),mat(0x24160e));
- door.position.set(0,1,d/2+.1);g.add(door);
+ const roofShape=new THREE.Shape();
+ roofShape.moveTo(-w/2-.5,0);
+ roofShape.lineTo(0,2.4);
+ roofShape.lineTo(w/2+.5,0);
+ roofShape.lineTo(-w/2-.5,0);
+
+ const roofGeo=new THREE.ExtrudeGeometry(roofShape,{
+  depth:d+1,bevelEnabled:false
+ });
+ roofGeo.translate(0,0,-(d+1)/2);
+
+ const roof=new THREE.Mesh(roofGeo,material(0x38251a));
+ roof.position.y=h;
+ roof.castShadow=true;
+ g.add(roof);
+
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.15,2,.15),material(0x24160e));
+ door.position.set(0,1,d/2+.1);
+ g.add(door);
 
  for(const sx of [-1,1]){
-  const win=new THREE.Mesh(new THREE.BoxGeometry(.85,1,.12),mat(0x263e49));
-  win.position.set(sx*w*.28,h*.58,d/2+.1);g.add(win);
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(1,.12,.18),mat(0x3c2416));
-  frame.position.set(sx*w*.28,h*.58,d/2+.2);g.add(frame);
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.85,1,.12),material(0x263e49));
+  win.position.set(sx*w*.28,h*.58,d/2+.1);
+  g.add(win);
  }
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,.85),signTexture(name));
- sign.position.set(0,h*.73,d/2+.19);g.add(sign);
 
- g.position.set(x,0,z);scene.add(g);
- const box=new THREE.Box3().setFromObject(walls);
- buildings.push({name,x,z,w,d,h,kind,group:g,box});
- colliders.push({x,z,w,d});
- return g;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,.85),signMaterial(name));
+ sign.position.set(0,h*.73,d/2+.2);
+ g.add(sign);
+
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ buildings.push({name,x,z,w,d,h,kind});
 }
+function city(x,z){
+ makeBuilding('SALOON',x,z,13,10,6,0x9a6840,'saloon');
+ makeBuilding('ARMERIA',x-22,z+5,11,9,5,0x98744c,'armory');
+ makeBuilding('BANCA',x+22,z+5,12,10,6,0x9c825e,'bank');
+ makeBuilding('STALLE',x-20,z-20,12,12,4,0x82603c,'stable');
+ makeBuilding('SCERIFFO',x+22,z-20,10,10,5,0x8a6544,'sheriff');
+ makeBuilding('EMPORIO',x-42,z,10,9,4,0xa27b4c,'shop');
+}
+city(0,0);
+city(100,65);
 
-/* DUE CITTA' */
-building('SALOON',0,0,13,10,6,0x9a6840,'saloon');
-building('ARMERIA',-22,5,11,9,5,0x98744c,'armory');
-building('BANCA',22,5,12,10,6,0x9c825e,'bank');
-building('STALLE',-20,-20,12,12,4,0x82603c,'stable');
-building('SCERIFFO',22,-20,10,10,5,0x8a6544,'sheriff');
-building('EMPORIO',-42,0,10,9,4,0xa27b4c,'shop');
-building('CHIESA',42,0,12,14,7,0xb6a17b,'church');
-
-building('SALOON',100,65,13,10,6,0x9a6840,'saloon');
-building('ARMERIA',78,70,11,9,5,0x98744c,'armory');
-building('BANCA',122,70,12,10,6,0x9c825e,'bank');
-building('STALLE',80,45,12,12,4,0x82603c,'stable');
-building('SCERIFFO',120,45,10,10,5,0x8a6544,'sheriff');
-building('EMPORIO',100,25,10,9,4,0xa27b4c,'shop');
-
-/* ROVINE DEI BANDITI */
+/* ROVINE E CASSAFORTE */
 const ruins=new THREE.Group();
 for(let i=0;i<4;i++){
- const wall=new THREE.Mesh(new THREE.BoxGeometry(2,7,19),mat(0x65513b));
- wall.position.set(i<2?-10:10,3.5,i%2?10:-10);ruins.add(wall);
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(2,7,19),material(0x65513b));
+ wall.position.set(i<2?-10:10,3.5,i%2?10:-10);
+ ruins.add(wall);
 }
-const vault=new THREE.Mesh(new THREE.BoxGeometry(3,2.8,2),mat(0x333333));
-vault.position.set(0,1.4,0);ruins.add(vault);
-const vaultDoor=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.3,.25),mat(0x98713d));
-vaultDoor.position.set(0,1.4,1.2);ruins.add(vaultDoor);
-ruins.position.set(-115,0,90);scene.add(ruins);
-const ruinLabel=new THREE.Mesh(new THREE.PlaneGeometry(12,2),signTexture('ROVINE BANDITI'));
-ruinLabel.position.set(-115,9,105);scene.add(ruinLabel);
+const vault=new THREE.Mesh(new THREE.BoxGeometry(3,2.8,2),material(0x333333));
+vault.position.set(0,1.4,0);
+ruins.add(vault);
+const vaultDoor=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.3,.25),material(0x98713d));
+vaultDoor.position.set(0,1.4,1.2);
+ruins.add(vaultDoor);
+ruins.position.set(-115,0,90);
+scene.add(ruins);
 
 /* ANIMALI */
-function animal(type,x,z,color){
- const g=new THREE.Group(),bodyMat=mat(color);
- let body;
+function makeAnimal(type,x,z,color){
+ const g=new THREE.Group();
+ const m=material(color);
  if(type==='serpente'){
-  body=new THREE.Mesh(new THREE.TorusGeometry(.65,.12,5,12,Math.PI*1.8),bodyMat);
-  body.rotation.x=Math.PI/2;body.position.y=.18;
+  const body=new THREE.Mesh(new THREE.TorusGeometry(.65,.12,5,12),m);
+  body.rotation.x=Math.PI/2;
+  body.position.y=.2;
+  g.add(body);
  }else if(type==='uccello'){
-  body=new THREE.Mesh(new THREE.BoxGeometry(.65,.2,.3),bodyMat);body.position.y=1.7;
-  const wing=new THREE.Mesh(new THREE.BoxGeometry(.55,.08,.8),bodyMat);wing.position.y=1.8;g.add(wing);
- }else if(type==='coccodrillo'){
-  body=new THREE.Mesh(new THREE.BoxGeometry(2,.45,.65),bodyMat);body.position.y=.35;
-  const snout=new THREE.Mesh(new THREE.BoxGeometry(.8,.25,.5),bodyMat);snout.position.set(1,.35,0);g.add(snout);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.2,.3),m);
+  body.position.y=1.7;
+  g.add(body);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(.55,.08,.8),m);
+  wing.position.y=1.8;
+  g.add(wing);
  }else{
-  const size=type==='mucca'?1.5:type==='maiale'?.9:1;
-  body=new THREE.Mesh(new THREE.BoxGeometry(size,.8,size*.55),bodyMat);body.position.y=.75;
-  const head=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),bodyMat);head.position.set(size*.55,.95,0);g.add(head);
+  const size=type==='mucca'?1.5:1;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(size,.8,size*.55),m);
+  body.position.y=.75;
+  g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),m);
+  head.position.set(size*.55,.95,0);
+  g.add(head);
   for(const a of [-1,1])for(const b of [-1,1]){
-   const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.55,.16),bodyMat);
-   leg.position.set(a*size*.3,.28,b*size*.18);g.add(leg);
+   const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.55,.16),m);
+   leg.position.set(a*size*.3,.28,b*size*.18);
+   g.add(leg);
+  }
+  if(type==='coccodrillo'){
+   const tail=new THREE.Mesh(new THREE.BoxGeometry(1,.3,.3),m);
+   tail.position.set(-.9,.4,0);
+   g.add(tail);
   }
  }
- g.add(body);g.position.set(x,0,z);scene.add(g);
- animals.push({mesh:g,type,dir:rand(0,6.28),speed:rand(.3,.9),timer:rand(2,5)});
+ g.position.set(x,0,z);
+ scene.add(g);
+ animals.push({mesh:g,dir:Math.random()*6.28,speed:.3+Math.random()*.6,timer:3});
 }
-for(let i=0;i<8;i++)animal('mucca',rand(-100,100),rand(-100,100),0x6d5943);
-for(let i=0;i<9;i++)animal('pecora',rand(-130,130),rand(-130,130),0xd6c9a9);
-for(let i=0;i<6;i++)animal('maiale',rand(-100,100),rand(-100,100),0x9e7770);
-for(let i=0;i<8;i++)animal('serpente',rand(-130,130),rand(-130,130),0x59613a);
-for(let i=0;i<4;i++)animal('coccodrillo',rand(-100,100),rand(-100,100),0x42543a);
-for(let i=0;i<12;i++)animal('uccello',rand(-150,150),rand(-150,150),0x34302a);
+for(let i=0;i<8;i++)makeAnimal('mucca',Math.random()*200-100,Math.random()*200-100,0x6d5943);
+for(let i=0;i<9;i++)makeAnimal('pecora',Math.random()*240-120,Math.random()*240-120,0xd6c9a9);
+for(let i=0;i<6;i++)makeAnimal('maiale',Math.random()*200-100,Math.random()*200-100,0x9e7770);
+for(let i=0;i<8;i++)makeAnimal('serpente',Math.random()*240-120,Math.random()*240-120,0x59613a);
+for(let i=0;i<4;i++)makeAnimal('coccodrillo',Math.random()*200-100,Math.random()*200-100,0x42543a);
+for(let i=0;i<12;i++)makeAnimal('uccello',Math.random()*300-150,Math.random()*300-150,0x34302a);
 
-/* PERSONE CON VOLTI E ABITI DIFFERENTI */
+/* PERSONAGGI */
 const shirtColors=[0x8d3f2d,0x334b53,0x6d5938,0x4b354e,0x8a784d,0x354c36];
-function person(x,z,police=false){
+function makePerson(x,z,police=false){
  const g=new THREE.Group();
- const shirt=mat(police?0x293d54:shirtColors[Math.floor(Math.random()*shirtColors.length)]);
- const pants=mat(0x33271c),skin=mat(rand(0xb77f5b,0xe1b58b)),hat=mat(police?0x182535:0x302015);
- const torso=new THREE.Mesh(new THREE.BoxGeometry(.65,1,.38),shirt);torso.position.y=1.15;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),skin);head.position.y=1.85;g.add(head);
- const nose=new THREE.Mesh(new THREE.BoxGeometry(.1,.12,.12),skin);nose.position.set(0,1.82,.23);g.add(nose);
- const eyesMat=new THREE.MeshBasicMaterial({color:0x20140e});
+ const shirt=material(police?0x293d54:shirtColors[Math.floor(Math.random()*shirtColors.length)]);
+ const skin=material(0xc8916c);
+ const hat=material(police?0x182535:0x302015);
+
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.65,1,.38),shirt);
+ torso.position.y=1.15;g.add(torso);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),skin);
+ head.position.y=1.85;g.add(head);
+
+ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.08,10),hat);
+ brim.position.y=2.1;g.add(brim);
+
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(.35,.25,.35),hat);
+ crown.position.y=2.25;g.add(crown);
+
  for(const s of [-1,1]){
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),eyesMat);
-  eye.position.set(s*.085,1.9,.205);g.add(eye);
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,.75,.25),pants);
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,.75,.25),material(0x33271c));
   leg.position.set(s*.17,.42,0);g.add(leg);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.2),shirt);
-  arm.position.set(s*.43,1.15,0);g.add(arm);
  }
- const brim=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.08,10),hat);brim.position.y=2.1;g.add(brim);
- const crown=new THREE.Mesh(new THREE.BoxGeometry(.35,.25,.35),hat);crown.position.y=2.25;g.add(crown);
- g.position.set(x,0,z);scene.add(g);
- people.push({mesh:g,police,dir:rand(0,6.28),timer:rand(2,6),speed:rand(.25,.55),witness:true,alive:true});
+ g.position.set(x,0,z);
+ scene.add(g);
+ people.push({mesh:g,police,dir:Math.random()*6.28,timer:3,speed:.35,alive:true});
 }
-for(let i=0;i<18;i++)person(rand(-50,50),rand(-45,45));
-for(let i=0;i<12;i++)person(rand(65,135),rand(25,90));
-for(let i=0;i<4;i++)person(rand(-50,50),rand(-40,40),true);
+for(let i=0;i<18;i++)makePerson(Math.random()*100-50,Math.random()*90-45);
+for(let i=0;i<12;i++)makePerson(65+Math.random()*70,25+Math.random()*65);
+for(let i=0;i<4;i++)makePerson(Math.random()*100-50,Math.random()*80-40,true);
 
 /* CAROVANE */
-function createCaravan(x,z){
+function makeCaravan(x,z){
  const g=new THREE.Group();
- const wood=mat(0x714523),dark=mat(0x211810);
- const cart=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.5,2.2),wood);cart.position.y=1.5;g.add(cart);
- const cover=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.5,2),mat(0xc2a477));cover.position.y=2.8;g.add(cover);
- for(const side of [-1,1]){
-  for(const front of [-1,1]){
-   const wheel=new THREE.Mesh(new THREE.TorusGeometry(.65,.12,6,12),dark);
-   wheel.position.set(front*1.25,.75,side*1.18);wheel.rotation.y=Math.PI/2;g.add(wheel);
-  }
+ const cart=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.5,2.2),material(0x714523));
+ cart.position.y=1.5;g.add(cart);
+ const cover=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.5,2),material(0xc2a477));
+ cover.position.y=2.8;g.add(cover);
+
+ for(const side of [-1,1])for(const front of [-1,1]){
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.65,.12,6,12),material(0x211810));
+  wheel.position.set(front*1.25,.75,side*1.18);
+  wheel.rotation.y=Math.PI/2;
+  g.add(wheel);
  }
- const horse= new THREE.Mesh(new THREE.BoxGeometry(1.6,1.2,.7),mat(0x5a3925));
- horse.position.set(0,1,2.5);g.add(horse);
- g.position.set(x,0,z);scene.add(g);
- caravans.push({mesh:g,phase:rand(0,6.28),robbed:false,route:rand(0,6.28),speed:rand(2,3)});
+ g.position.set(x,0,z);
+ scene.add(g);
+ caravans.push({mesh:g,phase:Math.random()*6,robbed:false,speed:2});
 }
-for(let i=0;i<5;i++)createCaravan(rand(-100,100),rand(-100,100));
+for(let i=0;i<5;i++)makeCaravan(Math.random()*160-80,Math.random()*160-80);
 
-/* CAVALLO DEL GIOCATORE */
+/* CAVALLO */
 const horse=new THREE.Group();
-const horseBody=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,.8),mat(0x3c2417));horseBody.position.y=1.3;horse.add(horseBody);
-const horseHead=new THREE.Mesh(new THREE.BoxGeometry(.5,.8,.5),mat(0x3c2417));horseHead.position.set(.9,1.8,0);horse.add(horseHead);
+const horseBody=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,.8),material(0x3c2417));
+horseBody.position.y=1.3;horse.add(horseBody);
+const horseHead=new THREE.Mesh(new THREE.BoxGeometry(.5,.8,.5),material(0x3c2417));
+horseHead.position.set(.9,1.8,0);horse.add(horseHead);
 for(const x of [-.6,.6])for(const z of [-.25,.25]){
- const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,1,.2),mat(0x24160e));leg.position.set(x,.5,z);horse.add(leg);
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,1,.2),material(0x24160e));
+ leg.position.set(x,.5,z);horse.add(leg);
 }
-horse.position.set(4,0,28);scene.add(horse);
+horse.position.set(4,0,28);
+scene.add(horse);
 
-/* TRENO E ROTAIE */
-const railMat=mat(0x333333),sleeperMat=mat(0x543a26);
+/* TRENO E BINARI */
 for(let z=-180;z<180;z+=4){
- const sleeper=new THREE.Mesh(new THREE.BoxGeometry(7,.2,.6),sleeperMat);
- sleeper.position.set(135,.2,z);scene.add(sleeper);
+ const sleeper=new THREE.Mesh(new THREE.BoxGeometry(7,.2,.6),material(0x543a26));
+ sleeper.position.set(135,.2,z);
+ scene.add(sleeper);
 }
 for(const x of [132,138]){
- const rail=new THREE.Mesh(new THREE.BoxGeometry(.2,.25,370),railMat);
- rail.position.set(x,.35,0);scene.add(rail);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.2,.25,370),material(0x333333));
+ rail.position.set(x,.35,0);
+ scene.add(rail);
 }
 const train=new THREE.Group();
 for(let i=0;i<3;i++){
- const car=new THREE.Mesh(new THREE.BoxGeometry(4,3.2,8),mat(i===0?0x272727:0x70472c));
- car.position.z=i*9;car.position.y=2;train.add(car);
+ const car=new THREE.Mesh(new THREE.BoxGeometry(4,3.2,8),material(i===0?0x272727:0x70472c));
+ car.position.set(0,2,i*9);
+ train.add(car);
 }
-train.position.set(135,0,-170);scene.add(train);
+train.position.set(135,0,-170);
+scene.add(train);
 
-/* ARMI */
+/* ARMA VISIBILE */
 const weaponGroup=new THREE.Group();
-const gunBody=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,.48),mat(0x343434,.35));
-gunBody.position.set(.38,-.3,-.55);weaponGroup.add(gunBody);
-const gunGrip=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.14),mat(0x49301d));
-gunGrip.position.set(.38,-.47,-.35);weaponGroup.add(gunGrip);
-camera.add(weaponGroup);scene.add(camera);
+const gunBody=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,.48),material(0x343434,.35));
+gunBody.position.set(.38,-.3,-.55);
+weaponGroup.add(gunBody);
+const gunGrip=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.14),material(0x49301d));
+gunGrip.position.set(.38,-.47,-.35);
+weaponGroup.add(gunGrip);
+camera.add(weaponGroup);
+scene.add(camera);
 
-/* MESSAGGI E STATO */
-function say(t){
- const el=document.querySelector('#message');el.textContent=t;el.style.opacity=1;messageTimer=3.5;
+/* HUD */
+function say(text){
+ const el=document.getElementById('message');
+ el.textContent=text;
+ el.style.opacity=1;
+ messageTimer=3.5;
 }
 function updateHUD(){
- document.querySelector('#money').textContent='$ '+player.money;
- document.querySelector('#health').style.width=player.health+'%';
- document.querySelector('#stamina').style.width=player.stamina+'%';
- document.querySelector('#wanted').textContent='Ricercato: '+'★'.repeat(player.wanted)+'☆'.repeat(5-player.wanted)+'  Taglia: $'+player.bounty;
- document.querySelector('#ammo').textContent=player.ammo+' / '+player.reserve;
- document.querySelector('#weapon').innerHTML=player.weapon+'<br>'+player.ammo+' / '+player.reserve;
+ document.getElementById('money').textContent='$ '+Math.floor(player.money);
+ document.getElementById('health').style.width=player.health+'%';
+ document.getElementById('stamina').style.width=player.stamina+'%';
+ document.getElementById('wanted').textContent='Ricercato: '+'★'.repeat(player.wanted)+'☆'.repeat(5-player.wanted)+' Taglia: $'+player.bounty;
+ document.getElementById('weapon').innerHTML=player.weapon+'<br>'+player.ammo+' / '+player.reserve;
 }
-function openMap(){document.querySelector('#mapScreen').style.display='block';drawBigMap();}
-function closeMap(){document.querySelector('#mapScreen').style.display='none';}
-document.querySelector('#mapBtn').onclick=openMap;
-document.querySelector('#mapClose').onclick=closeMap;
 
-/* MAPPA GRANDE */
+/* MAPPA */
 function worldToMap(x,z){
  return {x:(x+200)/400*700,y:(z+200)/400*700};
 }
-function drawMap(ctx,size){
- ctx.clearRect(0,0,size,size);
- ctx.fillStyle='#9a895f';ctx.fillRect(0,0,size,size);
- ctx.strokeStyle='#3e83a0';ctx.lineWidth=15;
- for(const p of [[-80,-200,-80,200],[80,-200,80,200],[ -200,-95,200,-95],[-200,95,200,95]]){
+function drawMap(ctx){
+ ctx.fillStyle='#9a895f';
+ ctx.fillRect(0,0,700,700);
+
+ ctx.strokeStyle='#397d9b';
+ ctx.lineWidth=18;
+ for(const p of [[-80,-200,-80,200],[80,-200,80,200],[-200,-95,200,-95],[-200,95,200,95]]){
   const a=worldToMap(p[0],p[1]),b=worldToMap(p[2],p[3]);
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  }
- ctx.fillStyle='#4b3925';
- for(const p of [[0,0],[100,65]]){
-  const q=worldToMap(...p);ctx.fillRect(q.x-28,q.y-28,56,56);
+
+ ctx.fillStyle='#493622';
+ for(const [x,z] of [[0,0],[100,65],[-115,90]]){
+  const p=worldToMap(x,z);
+  ctx.fillRect(p.x-28,p.y-28,56,56);
  }
- ctx.fillStyle='#3c3327';
- for(const p of [[-115,90]]){const q=worldToMap(...p);ctx.fillRect(q.x-13,q.y-13,26,26);}
- ctx.strokeStyle='#d8bd83';ctx.lineWidth=7;
- for(const p of [[0,-200,0,200],[-200,0,200,0]]){
-  const a=worldToMap(p[0],p[1]),b=worldToMap(p[2],p[3]);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
- }
- ctx.fillStyle='#e7d4a0';ctx.font='bold 17px Georgia';
+ ctx.fillStyle='#e7d4a0';
+ ctx.font='bold 18px Georgia';
  for(const [name,x,z] of [['DUSTWOOD',0,0],['MESA CITY',100,65],['ROVINE',-115,90],['LAGO',105,-95]]){
-  const q=worldToMap(x,z);ctx.fillText(name,q.x-35,q.y-35);
+  const p=worldToMap(x,z);
+  ctx.fillText(name,p.x-35,p.y-35);
  }
+
  const p=worldToMap(player.x,player.z);
- ctx.fillStyle='#ffe45c';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();
+ ctx.fillStyle='#ffe45c';
+ ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();
+
+ const h=worldToMap(horse.position.x,horse.position.z);
+ ctx.fillStyle='#fff';
+ ctx.font='20px serif';
+ ctx.fillText('🐎',h.x-10,h.y+8);
+
  if(destination){
   const d=worldToMap(destination.x,destination.z);
-  ctx.strokeStyle='#ff4c34';ctx.lineWidth=4;ctx.beginPath();ctx.arc(d.x,d.y,12,0,7);ctx.stroke();
+  ctx.strokeStyle='#ff4c34';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(d.x,d.y,12,0,7);ctx.stroke();
  }
- const h=worldToMap(horse.position.x,horse.position.z);
- ctx.fillStyle='#fff';ctx.fillText('🐎',h.x-8,h.y+6);
 }
-const miniCtx=document.querySelector('#miniCanvas').getContext('2d');
-const bigCtx=document.querySelector('#bigMap').getContext('2d');
-function drawBigMap(){drawMap(bigCtx,700);}
+const miniCtx=document.getElementById('miniCanvas').getContext('2d');
+const bigCtx=document.getElementById('bigMap').getContext('2d');
+
 function drawMini(){
- miniCtx.clearRect(0,0,125,125);miniCtx.fillStyle='#96845e';miniCtx.fillRect(0,0,125,125);
- miniCtx.save();miniCtx.translate(62.5-player.x*.22,62.5-player.z*.22);miniCtx.scale(.22,.22);
- miniCtx.fillStyle='#387c98';miniCtx.fillRect(-80,-200,12,400);miniCtx.fillRect(68,-200,12,400);
- miniCtx.fillStyle='#d0b77e';miniCtx.fillRect(-200,-4,400,8);
- miniCtx.fillStyle='#493622';for(const b of buildings)miniCtx.fillRect(b.x-3,b.z-3,6,6);
- miniCtx.restore();
- miniCtx.fillStyle='#ffe25b';miniCtx.beginPath();miniCtx.arc(62.5,62.5,4,0,7);miniCtx.fill();
- const h={x:62.5+(horse.position.x-player.x)*.22,y:62.5+(horse.position.z-player.z)*.22};
- miniCtx.fillStyle='white';miniCtx.fillRect(h.x-2,h.y-2,5,5);
+ miniCtx.clearRect(0,0,120,120);
+ miniCtx.fillStyle='#96845e';miniCtx.fillRect(0,0,120,120);
+ miniCtx.fillStyle='#397d9b';
+ miniCtx.fillRect(35,0,5,120);
+ miniCtx.fillRect(80,0,5,120);
+ miniCtx.fillStyle='#493622';
+ miniCtx.fillRect(55,55,12,12);
+ miniCtx.fillStyle='#ffe45c';
+ miniCtx.beginPath();miniCtx.arc(60,60,4,0,7);miniCtx.fill();
+ const hx=60+(horse.position.x-player.x)*.22;
+ const hz=60+(horse.position.z-player.z)*.22;
+ miniCtx.fillStyle='white';miniCtx.fillRect(hx-2,hz-2,5,5);
 }
-document.querySelector('#bigMap').addEventListener('pointerdown',e=>{
+function openMap(){
+ document.getElementById('mapScreen').style.display='block';
+ drawMap(bigCtx);
+}
+function closeMap(){
+ document.getElementById('mapScreen').style.display='none';
+}
+document.getElementById('mapBtn').onclick=openMap;
+document.getElementById('mapClose').onclick=closeMap;
+
+document.getElementById('bigMap').addEventListener('pointerdown',e=>{
  const r=e.currentTarget.getBoundingClientRect();
- const x=(e.clientX-r.left)/r.width*700,z=(e.clientY-r.top)/r.height*700;
+ const x=(e.clientX-r.left)/r.width*700;
+ const z=(e.clientY-r.top)/r.height*700;
  destination={x:x/700*400-200,z:z/700*400-200};
- say('Destinazione impostata sulla mappa.');
- drawBigMap();
+ say('Destinazione impostata.');
+ drawMap(bigCtx);
 });
 
-/* MOVIMENTO E CONTROLLI */
+/* CONTROLLI */
+const mobile=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+if(mobile)document.getElementById('controls').style.display='block';
+
 let joystick={x:0,y:0,run:false};
-const isMobile=('ontouchstart'in window)||navigator.maxTouchPoints>0;
-if(isMobile)document.querySelector('#controls').style.display='block';
-let pointerLocked=false;
-document.querySelector('#startBtn').onclick=()=>{
- document.querySelector('#start').style.display='none';
- if(!isMobile)renderer.domElement.requestPointerLock?.();
- say('Benvenuto a Dustwood. Esplora il territorio.');
-};
-document.addEventListener('pointerlockchange',()=>pointerLocked=document.pointerLockElement===renderer.domElement);
-document.addEventListener('mousemove',e=>{
- if(pointerLocked){yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=THREE.MathUtils.clamp(pitch,-1.3,1.3);}
+const stick=document.getElementById('stick');
+const nub=document.getElementById('nub');
+let stickPointer=null;
+
+stick.addEventListener('pointerdown',e=>{
+ stickPointer=e.pointerId;
+ stick.setPointerCapture(e.pointerId);
+ moveStick(e);
 });
+stick.addEventListener('pointermove',e=>{
+ if(e.pointerId===stickPointer)moveStick(e);
+});
+stick.addEventListener('pointerup',()=>{
+ stickPointer=null;
+ joystick.x=0;joystick.y=0;
+ nub.style.transform='translate(0,0)';
+});
+function moveStick(e){
+ const r=stick.getBoundingClientRect();
+ const dx=e.clientX-r.left-r.width/2;
+ const dy=e.clientY-r.top-r.height/2;
+ const len=Math.hypot(dx,dy);
+ const k=Math.min(1,38/(len||1));
+ joystick.x=dx*k/38;
+ joystick.y=dy*k/38;
+ nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+}
+
+document.getElementById('run').addEventListener('pointerdown',()=>joystick.run=true);
+document.getElementById('run').addEventListener('pointerup',()=>joystick.run=false);
+document.getElementById('shoot').addEventListener('pointerdown',shoot);
+document.getElementById('interact').addEventListener('pointerdown',interact);
+document.getElementById('horseBtn').addEventListener('pointerdown',toggleHorse);
+document.getElementById('reload').addEventListener('pointerdown',reload);
+
 document.addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(e.code==='KeyE')interact();
@@ -508,246 +645,253 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Digit3')selectWeapon('Doppietta');
 });
 document.addEventListener('keyup',e=>keys[e.code]=false);
-renderer.domElement.addEventListener('touchstart',e=>{
- if(!isMobile)return;
- if(e.touches.length===1){renderer.domElement.dataset.tx=e.touches[0].clientX;renderer.domElement.dataset.ty=e.touches[0].clientY;}
-},{passive:true});
-renderer.domElement.addEventListener('touchmove',e=>{
- if(!isMobile||e.touches.length!==1)return;
- const t=e.touches[0],dx=t.clientX-Number(renderer.domElement.dataset.tx||t.clientX),dy=t.clientY-Number(renderer.domElement.dataset.ty||t.clientY);
- yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.003,-1.3,1.3);
- renderer.domElement.dataset.tx=t.clientX;renderer.domElement.dataset.ty=t.clientY;
-},{passive:true});
 
-const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
-let stickId=null;
-stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);moveStick(e);});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);});
-stick.addEventListener('pointerup',()=>{stickId=null;joystick.x=joystick.y=0;nub.style.transform='translate(0,0)';});
-function moveStick(e){
- const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
- const l=Math.hypot(dx,dy),m=37,k=l>m?m/l:1;
- joystick.x=dx*k/m;joystick.y=dy*k/m;
- nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
-}
-document.querySelector('#run').addEventListener('pointerdown',()=>joystick.run=true);
-document.querySelector('#run').addEventListener('pointerup',()=>joystick.run=false);
-document.querySelector('#shoot').addEventListener('pointerdown',shoot);
-document.querySelector('#interact').addEventListener('pointerdown',interact);
-document.querySelector('#horse').addEventListener('pointerdown',toggleHorse);
-document.querySelector('#reload').addEventListener('pointerdown',reload);
+let pointerLocked=false;
+document.addEventListener('pointerlockchange',()=>{
+ pointerLocked=document.pointerLockElement===renderer.domElement;
+});
+document.addEventListener('mousemove',e=>{
+ if(pointerLocked){
+  yaw-=e.movementX*.002;
+  pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-1.3,1.3);
+ }
+});
+renderer.domElement.addEventListener('click',()=>{
+ if(!mobile&&!pointerLocked)renderer.domElement.requestPointerLock?.();
+});
 
 /* AZIONI */
 function selectWeapon(name){
  player.weapon=name;
- if(name==='Carabina'&&player.reserve<1){say('Non hai munizioni per la carabina.');return;}
  say('Equipaggiata: '+name);
  updateHUD();
 }
 function reload(){
- if(player.ammo>=12||player.reserve<=0){say('Non hai bisogno di ricaricare.');return;}
+ if(player.ammo>=12||player.reserve<=0){
+  say('Non hai bisogno di ricaricare.');
+  return;
+ }
  const n=Math.min(12-player.ammo,player.reserve);
- player.ammo+=n;player.reserve-=n;updateHUD();say('Arma ricaricata.');
+ player.ammo+=n;
+ player.reserve-=n;
+ updateHUD();
+ say('Arma ricaricata.');
 }
 function shoot(){
- if(player.ammo<=0){say('Munizioni finite! Vai in armeria.');return;}
- player.ammo--;updateHUD();
- const flash=new THREE.PointLight(0xffb44c,4,7);flash.position.copy(camera.position);scene.add(flash);
- setTimeout(()=>scene.remove(flash),70);
- const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);
- const targets=people.filter(p=>p.alive).map(p=>p.mesh);
- const hits=ray.intersectObjects(targets,true);
- if(hits.length&&hits[0].distance<45){
-  const victim=people.find(p=>p.mesh===hits[0].object.parent||p.mesh.children.includes(hits[0].object));
-  if(victim){
-   victim.alive=false;victim.mesh.rotation.x=1.3;
-   player.wanted=Math.min(5,player.wanted+1);player.bounty+=35;
-   say('Hai sparato a un testimone! La legge ti cercherà.');
-  }
+ if(player.ammo<=0){
+  say('Munizioni finite! Vai in armeria.');
+  return;
  }
+ player.ammo--;
+ updateHUD();
+
+ const flash=new THREE.PointLight(0xffb44c,4,7);
+ flash.position.copy(camera.position);
+ scene.add(flash);
+ setTimeout(()=>scene.remove(flash),70);
 }
 function toggleHorse(){
  const d=Math.hypot(player.x-horse.position.x,player.z-horse.position.z);
  if(d>6){say('Avvicinati al cavallo.');return;}
- player.horse=!player.horse;say(player.horse?'Sei salito a cavallo.':'Sei sceso da cavallo.');
+ player.onHorse=!player.onHorse;
+ say(player.onHorse?'Sei salito a cavallo.':'Sei sceso da cavallo.');
 }
 function nearestBuilding(){
  let best=null,dist=999;
  for(const b of buildings){
   const d=Math.hypot(player.x-b.x,player.z-b.z);
-  if(d<Math.max(b.w,b.d)*.65+3&&d<dist){best=b;dist=d;}
+  if(d<Math.max(b.w,b.d)*.65+4&&d<dist){best=b;dist=d;}
  }
  return best;
 }
-function interact(){
- const b=nearestBuilding();
- if(b){
-  if(player.inside){exitBuilding();return;}
-  enterBuilding(b);return;
- }
- const c=caravans.find(c=>Math.hypot(player.x-c.mesh.position.x,player.z-c.mesh.position.z)<7);
- if(c){
-  if(c.robbed){say('Questa carovana è già stata derubata.');return;}
-  c.robbed=true;player.money+=rand(20,65)|0;player.wanted=Math.min(5,player.wanted+1);player.bounty+=45;
-  say('Hai rapinato la carovana! I testimoni potrebbero denunciarti.');return;
- }
- if(Math.hypot(player.x+115,player.z-90)<17){
-  if(player.money>=0){player.money+=220;say('Hai trovato la cassaforte dei banditi: +220$.');}
-  return;
- }
- say('Non c’è nulla con cui interagire.');
-}
 function enterBuilding(b){
  player.inside=b;
- const fade=document.querySelector('#fade');fade.style.opacity=1;
+ const fade=document.getElementById('fade');
+ fade.style.opacity=1;
  setTimeout(()=>{
-  player.x=b.x;player.z=b.z;
   camera.position.set(b.x,2,b.z);
-  say('Sei entrato: '+b.name+'. Premi INTERAGISCI per uscire.');
+  player.x=b.x;player.z=b.z;
   fade.style.opacity=0;
- },450);
- if(b.kind==='armory'){
-  player.money=Math.max(0,player.money);
-  setTimeout(()=>say('ARMERIA: munizioni disponibili. Premi INTERAGISCI per acquistare.'),650);
- }
+  say('Sei entrato: '+b.name+'. Premi AZIONE per uscire.');
+ },400);
 }
 function exitBuilding(){
- const b=player.inside;player.inside=null;
- const fade=document.querySelector('#fade');fade.style.opacity=1;
+ const b=player.inside;
+ player.inside=null;
+ const fade=document.getElementById('fade');
+ fade.style.opacity=1;
  setTimeout(()=>{
-  player.x=b.x;player.z=b.z+b.d/2+5;camera.position.set(player.x,2,player.z);
-  fade.style.opacity=0;say('Sei uscito dall’edificio.');
- },450);
+  player.x=b.x;
+  player.z=b.z+b.d/2+5;
+  camera.position.set(player.x,2,player.z);
+  fade.style.opacity=0;
+  say('Sei uscito.');
+ },400);
 }
-function useShop(){
- const b=nearestBuilding();
- if(b?.kind==='armory'){
-  if(player.money>=15){player.money-=15;player.reserve+=36;say('Hai comprato 36 munizioni.');}
-  else say('Ti servono 15$.');
- }else if(b?.kind==='saloon'){
-  if(player.money>=5){player.money-=5;player.health=Math.min(100,player.health+25);say('Hai recuperato energie.');}
- }else if(b?.kind==='stable'){
-  player.stamina=100;say('Il cavallo è riposato.');
- }else if(b?.kind==='bank'){
-  say('La banca custodisce i risparmi della città.');
- }else if(b?.kind==='sheriff'){
-  if(player.wanted){player.wanted=0;player.bounty=0;say('Hai pagato la taglia. La legge ti lascia andare.');}
-  else say('Lo sceriffo ti saluta.');
- }else say('Nessun servizio disponibile qui.');
+function useBuilding(b){
+ if(b.kind==='armory'){
+  if(player.money>=15){
+   player.money-=15;
+   player.reserve+=36;
+   say('Hai comprato 36 munizioni.');
+  }else say('Ti servono 15$.');
+ }else if(b.kind==='saloon'){
+  if(player.money>=5){
+   player.money-=5;
+   player.health=Math.min(100,player.health+25);
+   say('Hai recuperato energie.');
+  }
+ }else if(b.kind==='sheriff'){
+  player.wanted=0;player.bounty=0;
+  say('Hai pagato la tua taglia.');
+ }else if(b.kind==='stable'){
+  player.stamina=100;
+  say('Il cavallo è riposato.');
+ }else say('Benvenuto in '+b.name+'.');
 }
-
-/* AGGIUNTA SERVIZI CON SECONDO TOCCO */
-let lastBuilding=null;
 function interact(){
+ if(player.inside){
+  exitBuilding();
+  return;
+ }
  const b=nearestBuilding();
  if(b){
-  if(player.inside){exitBuilding();return;}
-  if(lastBuilding===b){useShop();lastBuilding=null;return;}
-  lastBuilding=b;enterBuilding(b);return;
+  if(lastBuilding===b){
+   useBuilding(b);
+   lastBuilding=null;
+  }else{
+   lastBuilding=b;
+   enterBuilding(b);
+  }
+  return;
  }
  const c=caravans.find(c=>Math.hypot(player.x-c.mesh.position.x,player.z-c.mesh.position.z)<7);
  if(c){
-  if(c.robbed){say('Carovana già saccheggiata.');return;}
-  c.robbed=true;player.money+=35;player.wanted=Math.min(5,player.wanted+1);player.bounty+=45;
-  say('Carovana derubata: +35$. La polizia potrebbe arrivare!');return;
+  if(c.robbed){say('Carovana già derubata.');return;}
+  c.robbed=true;
+  player.money+=35;
+  player.wanted=Math.min(5,player.wanted+1);
+  player.bounty+=45;
+  say('Carovana derubata: +35$.');
+  return;
  }
  if(Math.hypot(player.x+115,player.z-90)<18){
-  player.money+=220;say('Cassaforte dei banditi aperta: +220$.');return;
+  player.money+=220;
+  say('Hai trovato la cassaforte: +220$.');
+  return;
  }
- say('Avvicinati a un edificio, una carovana o alla cassaforte.');
+ say('Avvicinati a un edificio o a una carovana.');
 }
 
-/* POLIZIA E TESTIMONI */
+/* POLIZIA */
 function lawUpdate(dt){
- if(player.wanted>0){
-  for(const p of people){
-   if(!p.police||!p.alive)continue;
-   const d=Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z);
-   if(d<30){
-    p.mesh.position.x+=(player.x-p.mesh.position.x)*dt*.12;
-    p.mesh.position.z+=(player.z-p.mesh.position.z)*dt*.12;
-    if(d<5){player.health=Math.max(0,player.health-4*dt);say('Lo sceriffo ti sta sparando!');}
-   }
+ if(player.wanted<=0)return;
+ for(const p of people){
+  if(!p.police||!p.alive)continue;
+  const d=Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z);
+  if(d<30){
+   p.mesh.position.x+=(player.x-p.mesh.position.x)*dt*.12;
+   p.mesh.position.z+=(player.z-p.mesh.position.z)*dt*.12;
+   if(d<5)player.health=Math.max(0,player.health-4*dt);
   }
-  if(Math.random()<.001){player.wanted=Math.max(0,player.wanted-1);}
  }
 }
 
-/* MAPPA E DESTINAZIONE */
-function followDestination(){
- if(!destination)return;
- const dx=destination.x-player.x,dz=destination.z-player.z;
- if(Math.hypot(dx,dz)<5){destination=null;say('Sei arrivato a destinazione.');return;}
-}
-
-/* LOOP */
+/* AGGIORNAMENTO */
 function update(dt){
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  let f=0,s=0,run=false;
- if(isMobile){f=-joystick.y;s=joystick.x;run=joystick.run;}
- else{
+ if(mobile){
+  f=-joystick.y;s=joystick.x;run=joystick.run;
+ }else{
   f=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   run=!!keys.ShiftLeft;
  }
- const speed=player.horse?(run?15:9):(run?7:4);
+
+ const speed=player.onHorse?(run?15:9):(run?7:4);
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const wish=forward.multiplyScalar(f).add(right.multiplyScalar(s));
  if(wish.length()>1)wish.normalize();
- if(player.stamina>0||!run){
-  player.x+=wish.x*speed*dt;player.z+=wish.z*speed*dt;
-  if(run&&wish.length())player.stamina=Math.max(0,player.stamina-12*dt);
- }else player.stamina=Math.min(100,player.stamina+7*dt);
- if(!run)player.stamina=Math.min(100,player.stamina+5*dt);
+
+ player.x+=wish.x*speed*dt;
+ player.z+=wish.z*speed*dt;
  player.x=THREE.MathUtils.clamp(player.x,-190,190);
  player.z=THREE.MathUtils.clamp(player.z,-190,190);
 
- camera.position.set(player.x,player.horse?2.7:1.8,player.z);
+ if(run&&wish.length())player.stamina=Math.max(0,player.stamina-12*dt);
+ else player.stamina=Math.min(100,player.stamina+7*dt);
+
+ camera.position.set(player.x,player.onHorse?2.7:1.8,player.z);
  camera.rotation.set(pitch,yaw,0,'YXZ');
- if(player.horse){horse.position.set(player.x,0,player.z);horse.rotation.y=yaw;}
+
+ if(player.onHorse){
+  horse.position.set(player.x,0,player.z);
+  horse.rotation.y=yaw;
+ }
 
  for(const a of animals){
   a.timer-=dt;
-  if(a.timer<0){a.dir+=rand(-1,1);a.timer=rand(2,5);}
+  if(a.timer<0){
+   a.dir+=Math.random()*2-1;
+   a.timer=3+Math.random()*3;
+  }
   a.mesh.position.x+=Math.sin(a.dir)*a.speed*dt;
   a.mesh.position.z+=Math.cos(a.dir)*a.speed*dt;
   a.mesh.rotation.y=a.dir;
  }
+
  for(const p of people){
   if(!p.alive)continue;
   p.timer-=dt;
-  if(p.timer<0){p.dir+=rand(-1,1);p.timer=rand(2,5);}
+  if(p.timer<0){
+   p.dir+=Math.random()*2-1;
+   p.timer=3+Math.random()*3;
+  }
   p.mesh.position.x+=Math.sin(p.dir)*p.speed*dt;
   p.mesh.position.z+=Math.cos(p.dir)*p.speed*dt;
   p.mesh.rotation.y=p.dir;
  }
+
  for(const c of caravans){
   c.phase+=dt*c.speed*.13;
   c.mesh.position.x=Math.cos(c.phase)*105;
   c.mesh.position.z=Math.sin(c.phase)*105;
   c.mesh.rotation.y=-c.phase;
  }
+
  train.position.z+=dt*13;
  if(train.position.z>180)train.position.z=-180;
 
  const b=nearestBuilding();
  const caravan=caravans.find(c=>Math.hypot(player.x-c.mesh.position.x,player.z-c.mesh.position.z)<7);
- const ruinDist=Math.hypot(player.x+115,player.z-90);
  let hint='';
- if(player.inside)hint='INTERAGISCI: ESCI';
- else if(b)hint='INTERAGISCI: '+b.name;
- else if(caravan)hint='INTERAGISCI: RAPINA CAROVANA';
- else if(ruinDist<18)hint='INTERAGISCI: CASSAFORTE';
- else if(Math.hypot(player.x-horse.position.x,player.z-horse.position.z)<6)hint='CAVALCA';
- document.querySelector('#hint').textContent=hint;
- document.querySelector('#hint').style.opacity=hint?1:0;
+ if(player.inside)hint='AZIONE: ESCI';
+ else if(b)hint='AZIONE: '+b.name;
+ else if(caravan)hint='AZIONE: RAPINA CAROVANA';
+ else if(Math.hypot(player.x+115,player.z-90)<18)hint='AZIONE: CASSAFORTE';
+ document.getElementById('hint').textContent=hint;
+ document.getElementById('hint').style.opacity=hint?1:0;
 
- lawUpdate(dt);followDestination();
- if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)document.querySelector('#message').style.opacity=0;}
- updateHUD();drawMini();
- if(document.querySelector('#mapScreen').style.display==='block')drawBigMap();
+ if(destination){
+  const dx=destination.x-player.x,dz=destination.z-player.z;
+  if(Math.hypot(dx,dz)<5){
+   destination=null;
+   say('Sei arrivato a destinazione.');
+  }
+ }
+
+ lawUpdate(dt);
+ if(messageTimer>0){
+  messageTimer-=dt;
+  if(messageTimer<=0)document.getElementById('message').style.opacity=0;
+ }
+ updateHUD();
+ drawMini();
+ if(document.getElementById('mapScreen').style.display==='block')drawMap(bigCtx);
 }
 
+/* CICLO DI GIOCO */
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
@@ -756,10 +900,33 @@ function animate(){
 }
 animate();
 
+/* PULSANTE DI AVVIO */
+startButton.disabled=false;
+startButton.textContent='ENTRA NEL MONDO';
+loading.textContent='Il mondo è pronto.';
+
+startButton.onclick=()=>{
+ document.getElementById('start').style.display='none';
+ if(!mobile)renderer.domElement.requestPointerLock?.();
+ say('Benvenuto a Dustwood! Esplora il territorio.');
+};
+
+/* RIDIMENSIONAMENTO */
 window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
+updateHUD();
+
+} catch(error) {
+ console.error(error);
+ loading.textContent='Errore di caricamento: '+error.message;
+ startButton.disabled=false;
+ startButton.textContent='RICARICA';
+ startButton.onclick=()=>location.reload();
+}
 </script>
 </body>
 </html>
