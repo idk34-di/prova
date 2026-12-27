@@ -2,34 +2,47 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Outlaw's Reckoning 3D</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{overflow:hidden;background:#000;font-family:'Special Elite',monospace;color:#e8d9b5}
-  canvas{display:block;width:100vw;height:100vh}
-  #hud{position:fixed;inset:0;pointer-events:none;text-shadow:2px 2px 4px #000}
-  #money{position:absolute;top:20px;left:24px;font-size:26px;color:#e9c66a}
-  #bars{position:absolute;top:58px;left:24px}
-  .bar{width:200px;height:12px;border:1px solid #c9a86c;background:#1a100a;margin-bottom:6px}
-  .bar-fill{height:100%;transition:width .2s}
-  #hp-fill{background:linear-gradient(90deg,#8b1a1a,#d03030)}
+  *{margin:0;padding:0;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Special Elite',monospace;color:#e8d9b5}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh}
+  
+  #hud{position:fixed;inset:0;pointer-events:none;text-shadow:2px 2px 4px #000;z-index:10}
+  #money{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;font-size:22px;color:#e9c66a}
+  #bars{position:absolute;top:calc(48px + env(safe-area-inset-top));left:16px}
+  .bar{width:170px;height:11px;border:1px solid #c9a86c;background:#1a100a;margin-bottom:5px;border-radius:2px}
+  .bar-fill{height:100%;border-radius:1px;transition:width .2s}
+  #hp-fill{background:linear-gradient(90deg,#7a1515,#d03030)}
   #st-fill{background:linear-gradient(90deg,#1a5a1a,#3cb03c)}
-  #stars{position:absolute;top:110px;left:24px;font-size:22px;color:#ffd23c;letter-spacing:4px}
-  #weapon{position:absolute;bottom:28px;right:28px;font-size:18px;text-align:right;line-height:1.4}
-  #ammo{font-size:14px;color:#aaa}
-  #msg{position:absolute;bottom:140px;left:50%;transform:translateX(-50%);background:rgba(12,8,5,.75);padding:14px 28px;border:1px solid #5c4033;font-size:16px;max-width:70%;text-align:center;opacity:0;transition:opacity .4s}
-  #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;border:2px solid rgba(255,240,200,.8);border-radius:50%;transform:translate(-50%,-50%)}
-  #interact{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-size:15px;color:#ffd23c;opacity:0;transition:opacity .25s;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:3px}
-  #mission{position:absolute;top:20px;right:24px;text-align:right;font-size:14px;max-width:280px;line-height:1.45;color:#d4af37}
-  #inv{position:absolute;bottom:28px;left:24px;font-size:13px;opacity:.9}
-  #title{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a120b 0%,#0a0705 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50;cursor:pointer}
-  #title h1{font-size:3.2rem;color:#d4af37;letter-spacing:6px;margin-bottom:6px;text-shadow:3px 3px 0 #000}
-  #title p{color:#a89070;margin-bottom:36px;font-size:1.1rem}
-  .btn{border:2px solid #d4af37;padding:14px 40px;font-size:1.25rem;transition:all .2s}
-  .btn:hover{background:#d4af37;color:#1a120b}
-  #pause{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;z-index:40;flex-direction:column}
+  #stars{position:absolute;top:calc(95px + env(safe-area-inset-top));left:16px;font-size:20px;color:#ffd23c;letter-spacing:3px}
+  #weapon{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;font-size:16px;text-align:right;line-height:1.35}
+  #ammo{font-size:13px;color:#aaa}
+  #msg{position:absolute;bottom:28%;left:50%;transform:translateX(-50%);background:rgba(12,8,5,.78);padding:12px 20px;border:1px solid #5c4033;font-size:15px;max-width:85%;text-align:center;opacity:0;transition:opacity .4s;border-radius:4px}
+  #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;border:2px solid rgba(255,240,200,.75);border-radius:50%;transform:translate(-50%,-50%)}
+  #interact{position:absolute;top:57%;left:50%;transform:translateX(-50%);font-size:14px;color:#ffd23c;opacity:0;transition:opacity .25s;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:3px}
+  #mission{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;text-align:right;font-size:13px;max-width:200px;line-height:1.4;color:#d4af37}
+  #inv{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:14px;font-size:12px;opacity:.85;max-width:55%}
+
+  /* Mobile Controls */
+  #mobile{display:none;position:fixed;inset:0;z-index:20;pointer-events:none}
+  .joy-base{position:absolute;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);pointer-events:auto;bottom:calc(30px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left))}
+  .joy-stick{position:absolute;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.4);top:50%;left:50%;transform:translate(-50%,-50%)}
+  .btn-m{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(212,175,55,.55);color:#e8d9b5;font-size:13px;display:flex;align-items:center;justify-content:center;pointer-events:auto;font-family:inherit;text-align:center;line-height:1.1}
+  #btn-shoot{bottom:calc(30px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right));width:76px;height:76px;font-size:15px;background:rgba(120,30,20,.55);border-color:rgba(220,80,60,.7)}
+  #btn-interact{bottom:calc(115px + env(safe-area-inset-bottom));right:calc(25px + env(safe-area-inset-right))}
+  #btn-mount{bottom:calc(115px + env(safe-area-inset-bottom));right:calc(100px + env(safe-area-inset-right))}
+  #btn-reload{bottom:calc(30px + env(safe-area-inset-bottom));right:calc(110px + env(safe-area-inset-right))}
+  #btn-sprint{bottom:calc(200px + env(safe-area-inset-bottom));right:calc(25px + env(safe-area-inset-right));font-size:12px}
+
+  #title{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1a120b 0%,#080605 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:50;cursor:pointer}
+  #title h1{font-size:clamp(1.8rem,6vw,3rem);color:#d4af37;letter-spacing:4px;margin-bottom:8px;text-shadow:3px 3px 0 #000;text-align:center}
+  #title p{color:#a89070;margin-bottom:30px;font-size:clamp(.9rem,2.5vw,1.1rem)}
+  .btn{border:2px solid #d4af37;padding:12px 32px;font-size:1.15rem}
+  #pause{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;justify-content:center;align-items:center;z-index:40;flex-direction:column}
 </style>
 </head>
 <body>
@@ -37,9 +50,9 @@
   <h1>OUTLAW'S RECKONING</h1>
   <p>Wyoming Territory — 1899</p>
   <div class="btn">Entra nel mondo</div>
-  <p style="margin-top:50px;font-size:.85rem;color:#666;text-align:center;max-width:520px;line-height:1.7">
-    WASD muovi · Mouse guarda · Shift corri · F monta/scendi<br>
-    Click spara · E interagisci · R ricarica · Esc pausa
+  <p style="margin-top:40px;font-size:.8rem;color:#666;text-align:center;max-width:90%;line-height:1.6">
+    Desktop: WASD + Mouse · F monta · E interagisci · Click spara<br>
+    Telefono: Joystick + pulsanti a destra
   </p>
 </div>
 
@@ -55,10 +68,19 @@
   <div id="interact">[E] Interagisci</div>
   <div id="msg"></div>
   <div id="mission"></div>
-  <div id="inv">Inventario: Rivoltella · Coltello · 36 proiettili</div>
+  <div id="inv">Inventario: Rivoltella · Coltello</div>
 </div>
 
-<div id="pause"><h2 style="color:#d4af37;margin-bottom:16px">PAUSA</h2><p>Esc per riprendere</p></div>
+<div id="mobile">
+  <div class="joy-base" id="joy"><div class="joy-stick" id="stick"></div></div>
+  <div class="btn-m" id="btn-shoot">SPARA</div>
+  <div class="btn-m" id="btn-interact">E</div>
+  <div class="btn-m" id="btn-mount">F</div>
+  <div class="btn-m" id="btn-reload">R</div>
+  <div class="btn-m" id="btn-sprint">CORRI</div>
+</div>
+
+<div id="pause"><h2 style="color:#d4af37;margin-bottom:12px">PAUSA</h2><p>Tocca per riprendere</p></div>
 
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
@@ -68,260 +90,213 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
+const isMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
 const G = {
   money:47, health:100, stamina:100, wanted:0,
   ammo:12, reserve:36, onHorse:false,
   inventory:["Rivoltella","Coltello"],
   currentMission:null, missionsDone:[],
-  time:9.5, msgTimer:0, interactable:null, lastShot:0
+  time:9.5, msgTimer:0, interactable:null, lastShot:0,
+  // fisica
+  vel: new THREE.Vector3(),
+  speed:0
 };
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x8aa0b0, 0.0085);
+scene.fog = new THREE.FogExp2(0x8aa0b0, 0.008);
 
-const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.1, 700);
-camera.position.set(0, 1.75, 30);
+const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.1, 650);
+camera.position.set(0, 1.75, 32);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
 
-// Luci cinematiche
-const hemi = new THREE.HemisphereLight(0xffe8c0, 0x3a2a18, 0.55);
+// Luci
+const hemi = new THREE.HemisphereLight(0xffe8c0, 0x3a2a18, 0.5);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d8, 1.25);
-sun.position.set(45, 65, 25);
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.2);
+sun.position.set(40, 60, 20);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.near=5; sun.shadow.camera.far=220;
-sun.shadow.camera.left=sun.shadow.camera.bottom=-90;
-sun.shadow.camera.right=sun.shadow.camera.top=90;
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.camera.near=4; sun.shadow.camera.far=180;
+sun.shadow.camera.left=sun.shadow.camera.bottom=-80;
+sun.shadow.camera.right=sun.shadow.camera.top=80;
 scene.add(sun);
 const ambNight = new THREE.AmbientLight(0x152030, 0);
 scene.add(ambNight);
 
 // ===== TERRENO =====
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(480,480,60,60),
-  new THREE.MeshStandardMaterial({color:0xc4a dig, roughness:0.93, metalness:0.02})
-);
-ground.rotation.x = -Math.PI/2;
-ground.receiveShadow = true;
-scene.add(ground);
+const groundMat = new THREE.MeshStandardMaterial({color:0xc2a36b, roughness:0.94, metalness:0.02});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(460,460,50,50), groundMat);
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
 
-// Colline più naturali
-for(let i=0;i<22;i++){
-  const s = 9 + Math.random()*14;
-  const hill = new THREE.Mesh(
-    new THREE.SphereGeometry(s, 8, 6),
-    new THREE.MeshStandardMaterial({color:0xb89058, roughness:0.9})
-  );
-  hill.position.set((Math.random()-0.5)*200, -s*0.55, (Math.random()-0.5)*200);
-  hill.scale.y = 0.28 + Math.random()*0.3;
-  hill.receiveShadow = true;
-  scene.add(hill);
+for(let i=0;i<18;i++){
+  const s=8+Math.random()*13;
+  const hill=new THREE.Mesh(new THREE.SphereGeometry(s,7,5), new THREE.MeshStandardMaterial({color:0xb89058,roughness:0.9}));
+  hill.position.set((Math.random()-0.5)*190, -s*0.52, (Math.random()-0.5)*190);
+  hill.scale.y=0.26+Math.random()*0.28; hill.receiveShadow=true; scene.add(hill);
 }
 
-// Fiume
-const river = new THREE.Mesh(
-  new THREE.PlaneGeometry(16, 200),
-  new THREE.MeshStandardMaterial({color:0x3a6b8c, roughness:0.25, metalness:0.15})
-);
-river.rotation.x = -Math.PI/2;
-river.position.set(-58, 0.04, 10);
-scene.add(river);
+const river=new THREE.Mesh(new THREE.PlaneGeometry(15,190), new THREE.MeshStandardMaterial({color:0x3a6b8c,roughness:0.22,metalness:0.18}));
+river.rotation.x=-Math.PI/2; river.position.set(-55,0.03,8); scene.add(river);
 
-// ===== FUNZIONE PERSONAGGIO DETTAGLIATO =====
-function createPerson(skin=0xder, shirt=0x3a2a1a, pants=0x2a1a0a, hat=true){
-  const g = new THREE.Group();
-
-  // Gambe
-  const legMat = new THREE.MeshStandardMaterial({color:pants, roughness:0.8});
-  const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,0.85,6), legMat);
-  legL.position.set(-0.16, 0.42, 0); legL.castShadow=true; g.add(legL);
-  const legR = legL.clone(); legR.position.x=0.16; g.add(legR);
-
-  // Stivali
-  const bootMat = new THREE.MeshStandardMaterial({color:0x1a1008});
-  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.18,0.32), bootMat);
-  bootL.position.set(-0.16, 0.05, 0.04); g.add(bootL);
-  const bootR = bootL.clone(); bootR.position.x=0.16; g.add(bootR);
-
-  // Torso
-  const torso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28,0.32,0.7,8),
-    new THREE.MeshStandardMaterial({color:shirt, roughness:0.75})
-  );
-  torso.position.y = 1.15; torso.castShadow=true; g.add(torso);
-
-  // Braccia
-  const armMat = new THREE.MeshStandardMaterial({color:shirt});
-  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.1,0.65,6), armMat);
-  armL.position.set(-0.38, 1.15, 0); armL.rotation.z=0.15; armL.castShadow=true; g.add(armL);
-  const armR = armL.clone(); armR.position.x=0.38; armR.rotation.z=-0.15; g.add(armR);
-
-  // Mani
-  const handMat = new THREE.MeshStandardMaterial({color:skin});
-  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5), handMat);
-  handL.position.set(-0.42, 0.82, 0); g.add(handL);
-  const handR = handL.clone(); handR.position.x=0.42; g.add(handR);
-
-  // Collo + Testa
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.18,6), handMat);
-  neck.position.y=1.58; g.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22,8,7), handMat);
-  head.position.y=1.82; head.castShadow=true; g.add(head);
-
-  // Cappello western
-  if(hat){
-    const hatMat = new THREE.MeshStandardMaterial({color:0x2a1a0a, roughness:0.85});
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.04,12), hatMat);
-    brim.position.y=1.98; g.add(brim);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.22,0.22,8), hatMat);
-    crown.position.y=2.12; g.add(crown);
-  }
-
+// ===== PERSONAGGI =====
+function createPerson(skin=0xd4b896, shirt=0x3a2a1a, pants=0x2a1a0a){
+  const g=new THREE.Group();
+  const legMat=new THREE.MeshStandardMaterial({color:pants,roughness:0.8});
+  const legL=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.82,6),legMat);
+  legL.position.set(-0.15,0.41,0); legL.castShadow=true; g.add(legL);
+  const legR=legL.clone(); legR.position.x=0.15; g.add(legR);
+  const bootMat=new THREE.MeshStandardMaterial({color:0x1a1008});
+  const bootL=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.16,0.3),bootMat);
+  bootL.position.set(-0.15,0.04,0.03); g.add(bootL);
+  const bootR=bootL.clone(); bootR.position.x=0.15; g.add(bootR);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.3,0.68,8), new THREE.MeshStandardMaterial({color:shirt,roughness:0.75}));
+  torso.position.y=1.12; torso.castShadow=true; g.add(torso);
+  const armMat=new THREE.MeshStandardMaterial({color:shirt});
+  const armL=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,0.62,6),armMat);
+  armL.position.set(-0.36,1.12,0); armL.rotation.z=0.12; armL.castShadow=true; g.add(armL);
+  const armR=armL.clone(); armR.position.x=0.36; armR.rotation.z=-0.12; g.add(armR);
+  const handMat=new THREE.MeshStandardMaterial({color:skin});
+  const handL=new THREE.Mesh(new THREE.SphereGeometry(0.08,6,5),handMat); handL.position.set(-0.4,0.8,0); g.add(handL);
+  const handR=handL.clone(); handR.position.x=0.4; g.add(handR);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.16,6),handMat); neck.position.y=1.54; g.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,7),handMat); head.position.y=1.76; head.castShadow=true; g.add(head);
+  const hatMat=new THREE.MeshStandardMaterial({color:0x2a1a0a,roughness:0.85});
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.035,12),hatMat); brim.position.y=1.92; g.add(brim);
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.2,8),hatMat); crown.position.y=2.05; g.add(crown);
   return g;
 }
 
-// Player (invisibile, usiamo solo camera)
-const player = createPerson(0xd4b896, 0x3d2b1c, 0x2a1a0e);
-player.position.set(0,0,28);
-player.visible = false;
-scene.add(player);
+const player=createPerson();
+player.visible=false; player.position.set(0,0,30); scene.add(player);
 
-// ===== CAVALLI REALISTICO =====
+// ===== CAVALLI =====
 function createHorse(){
-  const g = new THREE.Group();
-  const black = new THREE.MeshStandardMaterial({color:0x141414, roughness:0.65});
-  const dark = new THREE.MeshStandardMaterial({color:0x0d0d0d, roughness:0.7});
-
-  // Corpo
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 0.68), black);
-  body.position.y=1.2; body.castShadow=true; g.add(body);
-
-  // Petto
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6), black);
-  chest.position.set(0.75, 1.2, 0); chest.scale.set(1.1,1,0.9); g.add(chest);
-
-  // Collo
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,0.9,7), black);
-  neck.position.set(1.05, 1.75, 0); neck.rotation.z=-0.55; g.add(neck);
-
-  // Testa
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.55,0.32,0.32), black);
-  head.position.set(1.45, 2.15, 0); g.add(head);
-
-  // Muso
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.2,0.24), dark);
-  muzzle.position.set(1.72, 2.08, 0); g.add(muzzle);
-
-  // Orecchie
-  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,5), black);
-  earL.position.set(1.38, 2.38, 0.12); g.add(earL);
-  const earR = earL.clone(); earR.position.z=-0.12; g.add(earR);
-
-  // Criniera
-  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.55,0.35), dark);
-  mane.position.set(0.95, 1.95, 0); mane.rotation.z=-0.4; g.add(mane);
-
-  // Coda
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.12,0.85,5), dark);
-  tail.position.set(-1.05, 1.35, 0); tail.rotation.z=0.55; g.add(tail);
-
-  // Zampe
-  const legGeo = new THREE.CylinderGeometry(0.1,0.12,1.05,6);
-  const positions = [[0.55,0.28],[0.55,-0.28],[-0.55,0.28],[-0.55,-0.28]];
-  positions.forEach(([x,z],i)=>{
-    const leg = new THREE.Mesh(legGeo, dark);
-    leg.position.set(x, 0.52, z);
-    leg.castShadow = true;
-    g.add(leg);
+  const g=new THREE.Group();
+  const black=new THREE.MeshStandardMaterial({color:0x141414,roughness:0.65});
+  const dark=new THREE.MeshStandardMaterial({color:0x0d0d0d,roughness:0.7});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.92,0.65),black); body.position.y=1.18; body.castShadow=true; g.add(body);
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),black); chest.position.set(0.72,1.18,0); chest.scale.set(1.1,1,0.9); g.add(chest);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.26,0.85,7),black); neck.position.set(1.0,1.72,0); neck.rotation.z=-0.52; g.add(neck);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.3,0.3),black); head.position.set(1.4,2.12,0); g.add(head);
+  const muzzle=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.18,0.22),dark); muzzle.position.set(1.68,2.05,0); g.add(muzzle);
+  const earL=new THREE.Mesh(new THREE.ConeGeometry(0.065,0.18,5),black); earL.position.set(1.35,2.35,0.11); g.add(earL);
+  const earR=earL.clone(); earR.position.z=-0.11; g.add(earR);
+  const mane=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.5,0.32),dark); mane.position.set(0.9,1.9,0); mane.rotation.z=-0.38; g.add(mane);
+  const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.11,0.8,5),dark); tail.position.set(-1.0,1.32,0); tail.rotation.z=0.5; g.add(tail);
+  const legGeo=new THREE.CylinderGeometry(0.09,0.11,1.0,6);
+  [[0.52,0.26],[0.52,-0.26],[-0.52,0.26],[-0.52,-0.26]].forEach(([x,z])=>{
+    const leg=new THREE.Mesh(legGeo,dark); leg.position.set(x,0.5,z); leg.castShadow=true; g.add(leg);
+    const hoof=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.11,0.1,6),new THREE.MeshStandardMaterial({color:0x1a1a1a}));
+    hoof.position.set(x,0.05,z); g.add(hoof);
   });
-
-  // Zoccoli
-  positions.forEach(([x,z])=>{
-    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.12,0.12,6), new THREE.MeshStandardMaterial({color:0x1a1a1a}));
-    hoof.position.set(x, 0.06, z); g.add(hoof);
-  });
-
-  g.position.set(10, 0, 15);
-  scene.add(g);
-  return g;
+  g.position.set(11,0,16); scene.add(g); return g;
 }
-const horse = createHorse();
+const horse=createHorse();
 
-// ===== EDIFICI DETTAGLIATI =====
-const buildings = [];
-const interactables = [];
+// ===== EDIFICI MOLTO PIÙ DETTAGLIATI =====
+const buildings=[];
+const interactables=[];
 
-function createBuilding(x,z,w,d,h,color,name,action){
-  const g = new THREE.Group();
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
-    new THREE.MeshStandardMaterial({color, roughness:0.88})
-  );
-  wall.position.y = h/2; wall.castShadow=true; wall.receiveShadow=true; g.add(wall);
+function createDetailedBuilding(x,z,w,d,h,wallColor,name,action){
+  const g=new THREE.Group();
+  const wallMat=new THREE.MeshStandardMaterial({color:wallColor,roughness:0.87});
+  const woodMat=new THREE.MeshStandardMaterial({color:0x3d2412,roughness:0.9});
+  const darkWood=new THREE.MeshStandardMaterial({color:0x2a180c,roughness:0.85});
 
-  // Tetto
-  const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(Math.max(w,d)*0.78, 2.6, 4),
-    new THREE.MeshStandardMaterial({color:0x3d2412, roughness:0.9})
-  );
-  roof.position.y = h+1.3; roof.rotation.y=Math.PI/4; roof.castShadow=true; g.add(roof);
+  // Corpo principale
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);
+  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
+
+  // Tetto a due falde (più realistico)
+  const roofH=2.4;
+  const roof1=new THREE.Mesh(new THREE.BoxGeometry(w+0.6,0.15,d*0.72),woodMat);
+  roof1.position.set(0,h+roofH*0.45,d*0.18); roof1.rotation.x=0.45; roof1.castShadow=true; g.add(roof1);
+  const roof2=new THREE.Mesh(new THREE.BoxGeometry(w+0.6,0.15,d*0.72),woodMat);
+  roof2.position.set(0,h+roofH*0.45,-d*0.18); roof2.rotation.x=-0.45; roof2.castShadow=true; g.add(roof2);
+
+  // Camino
+  const chimney=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.8,0.7),new THREE.MeshStandardMaterial({color:0x4a3a2a}));
+  chimney.position.set(w*0.28,h+1.6,0); chimney.castShadow=true; g.add(chimney);
 
   // Porta
-  const door = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 2.1, 0.12),
-    new THREE.MeshStandardMaterial({color:0x2a180c})
-  );
-  door.position.set(0, 1.05, d/2+0.05); g.add(door);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.15,2.15,0.12),darkWood);
+  door.position.set(0,1.08,d/2+0.06); g.add(door);
+  // Maniglia
+  const handle=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,5),new THREE.MeshStandardMaterial({color:0xb8960a,metalness:0.6}));
+  handle.position.set(0.38,1.05,d/2+0.14); g.add(handle);
 
-  // Finestre
-  const winMat = new THREE.MeshStandardMaterial({color:0x1a2a3a, emissive:0x111822, emissiveIntensity:0.15});
-  [-w*0.28, w*0.28].forEach(wx=>{
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.1), winMat);
-    win.position.set(wx, h*0.55, d/2+0.04); g.add(win);
+  // Finestre con cornice
+  const winMat=new THREE.MeshStandardMaterial({color:0x1a2838,emissive:0x0a1520,emissiveIntensity:0.2});
+  const frameMat=new THREE.MeshStandardMaterial({color:0x2a1a0a});
+  [-w*0.3, w*0.3].forEach(wx=>{
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.15,0.08),frameMat);
+    frame.position.set(wx,h*0.55,d/2+0.05); g.add(frame);
+    const glass=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.05),winMat);
+    glass.position.set(wx,h*0.55,d/2+0.08); g.add(glass);
   });
+
+  // Tettoia / portico davanti
+  const porch=new THREE.Mesh(new THREE.BoxGeometry(w*0.7,0.12,1.4),woodMat);
+  porch.position.set(0,2.3,d/2+0.9); porch.castShadow=true; g.add(porch);
+  // Pilastri portico
+  [-w*0.28,w*0.28].forEach(px=>{
+    const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.1,2.3,6),woodMat);
+    pillar.position.set(px,1.15,d/2+1.4); pillar.castShadow=true; g.add(pillar);
+  });
+
+  // Ringhiera semplice
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(w*0.65,0.08,0.08),woodMat);
+  rail.position.set(0,1.1,d/2+1.55); g.add(rail);
+
+  // Scalini
+  const step1=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.18,0.45),darkWood);
+  step1.position.set(0,0.1,d/2+0.55); g.add(step1);
+  const step2=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.18,0.4),darkWood);
+  step2.position.set(0,0.28,d/2+0.9); g.add(step2);
 
   g.position.set(x,0,z);
   scene.add(g);
 
-  const box = new THREE.Box3().setFromObject(g);
-  buildings.push({box});
+  const box=new THREE.Box3().setFromObject(g);
+  buildings.push({box, mesh:g});
 
   if(action){
     interactables.push({
-      pos: new THREE.Vector3(x,0,z+d/2+1.2),
-      name, action, range:3.5
+      pos:new THREE.Vector3(x,0,z+d/2+2.0),
+      name, action, range:3.8
     });
   }
+  return g;
 }
 
-createBuilding(0,0,12,9.5,5.4,0x8a5a2c,"Saloon",()=>{
+createDetailedBuilding(0,0,12,9.5,5.3,0x8a5a2c,"Saloon",()=>{
   showMsg("Il barista ti versa un whisky. \"Silas cerca gente al mulino...\"");
   G.money=Math.max(0,G.money-2); G.health=Math.min(100,G.health+10);
 });
-createBuilding(-21,7,8.5,7.5,4.4,0x6b4423,"Negozio Generale",()=>{
+createDetailedBuilding(-22,8,9,8,4.5,0x6b4423,"Negozio Generale",()=>{
   if(G.money>=12){G.money-=12;G.reserve+=24;G.ammo=Math.min(12,G.ammo+6);showMsg("Munizioni acquistate (+24)");}
   else showMsg("Servono 12$");
 });
-createBuilding(19,-6,9.5,8,5,0x7a4a28,"Banca",()=>showMsg("La banca è chiusa a quest'ora."));
-createBuilding(-11,-20,7.5,10.5,4,0x5c3a1e,"Stalla",()=>{showMsg("Shadow è stato curato.");G.stamina=100;});
-createBuilding(26,15,6.5,6.5,6.8,0x4a3728,"Chiesa",()=>{
+createDetailedBuilding(20,-7,10,8.5,5.1,0x7a4a28,"Banca",()=>showMsg("La banca è chiusa a quest'ora."));
+createDetailedBuilding(-12,-22,8,11,4.1,0x5c3a1e,"Stalla",()=>{showMsg("Shadow è stato curato e ferrato.");G.stamina=100;});
+createDetailedBuilding(28,16,7,7,6.9,0x4a3728,"Chiesa",()=>{
   showMsg("Padre Elias: \"La redenzione è ancora possibile.\"");
   G.wanted=Math.max(0,G.wanted-1);
 });
-createBuilding(-30,-9,7.5,6.5,4.2,0x6e4525,"Ufficio Sceriffo",()=>{
+createDetailedBuilding(-32,-10,8,7,4.3,0x6e4525,"Ufficio Sceriffo",()=>{
   if(G.wanted>0){showMsg("Lo sceriffo ti ha riconosciuto!");G.wanted=Math.min(5,G.wanted+1);}
   else showMsg("Lo sceriffo ti osserva in silenzio.");
 });
-createBuilding(48,-38,10,8,5.2,0x5a3a20,"Vecchio Mulino",()=>{
+createDetailedBuilding(50,-40,11,9,5.4,0x5a3a20,"Vecchio Mulino",()=>{
   if(!G.missionsDone.includes("mulino")){
     G.currentMission={id:"mulino",title:"Il Lavoro di Silas",desc:"Accetta l'offerta (E) — 150$ anticipo"};
     showMsg("Silas: \"150$ subito. Poi dividiamo il bottino. Accetti?\"");
@@ -331,30 +306,40 @@ createBuilding(48,-38,10,8,5.2,0x5a3a20,"Vecchio Mulino",()=>{
 // ===== NPC =====
 const npcs=[];
 function spawnNPC(x,z,shirt){
-  const p = createPerson(0xd2b48c, shirt, 0x2a1a0e, true);
-  p.position.set(x,0,z);
-  scene.add(p);
-  npcs.push({mesh:p, dir:Math.random()*6.28, speed:0.7+Math.random()*0.5, timer:0, walkPhase:0});
+  const p=createPerson(0xd2b48c,shirt,0x2a1a0e);
+  p.position.set(x,0,z); scene.add(p);
+  npcs.push({mesh:p, dir:Math.random()*6.28, speed:0.65+Math.random()*0.45, timer:0, walkPhase:0});
 }
-spawnNPC(6,9,0x4a3a2a);
-spawnNPC(-14,-4,0x3a4a3a);
-spawnNPC(16,12,0x5a3a2a);
-spawnNPC(-7,16,0x2a3a4a);
-spawnNPC(8,-12,0x4a2a2a);
+spawnNPC(7,10,0x4a3a2a); spawnNPC(-15,-5,0x3a4a3a);
+spawnNPC(17,13,0x5a3a2a); spawnNPC(-8,17,0x2a3a4a); spawnNPC(9,-14,0x4a2a2a);
 
-// ===== CONTROLLI =====
-const controls = new PointerLockControls(camera, document.body);
+// ===== CONTROLLI DESKTOP =====
+const controls=new PointerLockControls(camera,document.body);
 let keys={}, paused=false;
 
-document.querySelector('#title .btn').addEventListener('click',()=>{
-  document.getElementById('title').style.display='none';
-  document.getElementById('hud').style.display='block';
-  controls.lock();
-  showMsg("Benvenuto a Dustwood, 1899.");
+// Mobile joystick state
+const joy={active:false, dx:0, dy:0, sprint:false};
+
+document.querySelector('#title .btn').addEventListener('click', startGame);
+document.getElementById('pause').addEventListener('click',()=>{
+  paused=false; document.getElementById('pause').style.display='none';
+  if(!isMobile) controls.lock();
 });
 
+function startGame(){
+  document.getElementById('title').style.display='none';
+  document.getElementById('hud').style.display='block';
+  if(isMobile){
+    document.getElementById('mobile').style.display='block';
+    document.getElementById('crosshair').style.display='none';
+  } else {
+    controls.lock();
+  }
+  showMsg("Benvenuto a Dustwood, 1899.");
+}
+
 controls.addEventListener('unlock',()=>{
-  if(!paused){
+  if(!paused && !isMobile){
     document.getElementById('title').style.display='flex';
     document.getElementById('hud').style.display='none';
   }
@@ -362,7 +347,7 @@ controls.addEventListener('unlock',()=>{
 
 window.addEventListener('keydown',e=>{
   keys[e.code]=true;
-  if(e.code==='Escape'){paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';paused?controls.unlock():controls.lock();}
+  if(e.code==='Escape'){paused=!paused;document.getElementById('pause').style.display=paused?'flex':'none';if(!isMobile)paused?controls.unlock():controls.lock();}
   if(e.code==='KeyF')toggleHorse();
   if(e.code==='KeyE')doInteract();
   if(e.code==='KeyR')reload();
@@ -370,10 +355,80 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('mousedown',e=>{if(e.button===0&&controls.isLocked&&!paused)shoot();});
 
-function showMsg(t,d=3.8){
-  const el=document.getElementById('msg');
-  el.textContent=t; el.style.opacity=1; G.msgTimer=d;
+// ===== MOBILE CONTROLS =====
+if(isMobile){
+  const joyEl=document.getElementById('joy');
+  const stick=document.getElementById('stick');
+  let joyTouchId=null;
+
+  joyEl.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    const t=e.changedTouches[0];
+    joyTouchId=t.identifier;
+    joy.active=true;
+    moveStick(t,joyEl);
+  },{passive:false});
+
+  window.addEventListener('touchmove',e=>{
+    for(const t of e.changedTouches){
+      if(t.identifier===joyTouchId){e.preventDefault();moveStick(t,joyEl);}
+    }
+  },{passive:false});
+
+  window.addEventListener('touchend',e=>{
+    for(const t of e.changedTouches){
+      if(t.identifier===joyTouchId){
+        joy.active=false; joy.dx=0; joy.dy=0; joyTouchId=null;
+        stick.style.transform='translate(-50%,-50%)';
+      }
+    }
+  });
+
+  function moveStick(t,base){
+    const rect=base.getBoundingClientRect();
+    const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    let dx=t.clientX-cx, dy=t.clientY-cy;
+    const max=48;
+    const len=Math.sqrt(dx*dx+dy*dy);
+    if(len>max){dx=dx/len*max; dy=dy/len*max;}
+    stick.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    joy.dx=dx/max; joy.dy=dy/max;
+  }
+
+  // Look with right side touch
+  let lookTouchId=null, lastLookX=0, lastLookY=0;
+  renderer.domElement.addEventListener('touchstart',e=>{
+    if(e.touches.length && e.changedTouches[0].clientX > innerWidth*0.45){
+      lookTouchId=e.changedTouches[0].identifier;
+      lastLookX=e.changedTouches[0].clientX;
+      lastLookY=e.changedTouches[0].clientY;
+    }
+  },{passive:true});
+  renderer.domElement.addEventListener('touchmove',e=>{
+    for(const t of e.changedTouches){
+      if(t.identifier===lookTouchId){
+        const dx=t.clientX-lastLookX, dy=t.clientY-lastLookY;
+        camera.rotation.y -= dx*0.0055;
+        camera.rotation.x -= dy*0.0045;
+        camera.rotation.x = Math.max(-1.4, Math.min(1.4, camera.rotation.x));
+        lastLookX=t.clientX; lastLookY=t.clientY;
+      }
+    }
+  },{passive:true});
+  renderer.domElement.addEventListener('touchend',e=>{
+    for(const t of e.changedTouches) if(t.identifier===lookTouchId) lookTouchId=null;
+  });
+
+  document.getElementById('btn-shoot').addEventListener('touchstart',e=>{e.preventDefault();shoot();},{passive:false});
+  document.getElementById('btn-interact').addEventListener('touchstart',e=>{e.preventDefault();doInteract();},{passive:false});
+  document.getElementById('btn-mount').addEventListener('touchstart',e=>{e.preventDefault();toggleHorse();},{passive:false});
+  document.getElementById('btn-reload').addEventListener('touchstart',e=>{e.preventDefault();reload();},{passive:false});
+  document.getElementById('btn-sprint').addEventListener('touchstart',e=>{e.preventDefault();joy.sprint=true;},{passive:false});
+  document.getElementById('btn-sprint').addEventListener('touchend',()=>joy.sprint=false);
 }
+
+// ===== FUNZIONI GIOCO =====
+function showMsg(t,d=3.6){const el=document.getElementById('msg');el.textContent=t;el.style.opacity=1;G.msgTimer=d;}
 function updateHUD(){
   document.getElementById('money').textContent=`$ ${G.money}`;
   document.getElementById('hp-fill').style.width=G.health+'%';
@@ -383,141 +438,164 @@ function updateHUD(){
   document.getElementById('inv').textContent='Inventario: '+G.inventory.join(' · ')+` · ${G.reserve} proiettili`;
   document.getElementById('mission').innerHTML=G.currentMission?`<b>${G.currentMission.title}</b><br>${G.currentMission.desc}`:'';
 }
-
 function toggleHorse(){
   const d=camera.position.distanceTo(horse.position);
-  if(d<4.8){
-    G.onHorse=!G.onHorse;
-    player.visible=!G.onHorse;
-    showMsg(G.onHorse?"Sei salito su Shadow":"Sei sceso dal cavallo");
-    if(!G.onHorse){player.position.copy(horse.position);player.position.x+=1.9;}
+  if(d<5){G.onHorse=!G.onHorse;player.visible=!G.onHorse;showMsg(G.onHorse?"Sei salito su Shadow":"Sei sceso dal cavallo");
+    if(!G.onHorse){player.position.copy(horse.position);player.position.x+=1.8;}
   }else showMsg("Avvicinati a Shadow");
 }
-
 function doInteract(){
   if(!G.interactable)return;
   G.interactable.action();
   if(G.interactable.name==="Vecchio Mulino"&&G.currentMission&&!G.missionsDone.includes("mulino")){
-    G.money+=150; G.missionsDone.push("mulino"); G.currentMission=null;
-    G.wanted=Math.min(5,G.wanted+2);
+    G.money+=150;G.missionsDone.push("mulino");G.currentMission=null;G.wanted=Math.min(5,G.wanted+2);
     showMsg("Hai accettato. +150$ — Ora sei ricercato.");
   }
 }
-
-function reload(){
-  if(G.ammo<12&&G.reserve>0){
-    const need=12-G.ammo; const take=Math.min(need,G.reserve);
-    G.ammo+=take; G.reserve-=take; showMsg("Ricarica...");
-  }
-}
-
+function reload(){if(G.ammo<12&&G.reserve>0){const need=12-G.ammo;const take=Math.min(need,G.reserve);G.ammo+=take;G.reserve-=take;showMsg("Ricarica...");}}
 function shoot(){
   const now=performance.now();
-  if(now-G.lastShot<400||G.ammo<=0)return;
-  G.lastShot=now; G.ammo--; updateHUD();
-
-  const flash=new THREE.PointLight(0xffaa55,4.5,9);
-  flash.position.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(1.3));
-  scene.add(flash); setTimeout(()=>scene.remove(flash),50);
-
-  const ray=new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  if(now-G.lastShot<420||G.ammo<=0)return;
+  G.lastShot=now;G.ammo--;updateHUD();
+  const flash=new THREE.PointLight(0xffaa55,4,8);
+  flash.position.copy(camera.position).add(new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion).multiplyScalar(1.2));
+  scene.add(flash);setTimeout(()=>scene.remove(flash),45);
+  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);
   const hits=ray.intersectObjects(scene.children,true);
   for(const h of hits){
     const npc=npcs.find(n=>n.mesh===h.object.parent||n.mesh.children.includes(h.object));
-    if(npc){
-      scene.remove(npc.mesh); npcs.splice(npcs.indexOf(npc),1);
-      G.wanted=Math.min(5,G.wanted+1); G.money+=18;
-      showMsg("Colpito. +1 ricercato");
-      break;
-    }
+    if(npc){scene.remove(npc.mesh);npcs.splice(npcs.indexOf(npc),1);G.wanted=Math.min(5,G.wanted+1);G.money+=18;showMsg("Colpito. +1 ricercato");break;}
   }
   if(G.ammo===0)showMsg("Caricatore vuoto — premi R");
 }
-
 function checkCollision(pos){
-  const p=new THREE.Vector3(pos.x,1.2,pos.z);
+  const p=new THREE.Vector3(pos.x,1.1,pos.z);
   return buildings.some(b=>b.box.containsPoint(p));
 }
 
-// ===== LOOP =====
+// ===== LOOP CON FISICA MIGLIORATA =====
 const clock=new THREE.Clock();
-const velocity=new THREE.Vector3();
 const direction=new THREE.Vector3();
+const forward=new THREE.Vector3();
+const right=new THREE.Vector3();
 
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05);
 
   // Giorno/notte
-  G.time=(G.time+dt*0.12)%24;
+  G.time=(G.time+dt*0.11)%24;
   const day=Math.max(0,Math.sin((G.time-6)/24*Math.PI*2));
-  sun.intensity=0.3+day*1.05;
-  hemi.intensity=0.3+day*0.4;
-  ambNight.intensity=1.05-day;
-  const sky=new THREE.Color().setHSL(0.58,0.32,0.22+day*0.42);
+  sun.intensity=0.28+day*1.05; hemi.intensity=0.28+day*0.4; ambNight.intensity=1.0-day;
+  const sky=new THREE.Color().setHSL(0.58,0.3,0.2+day*0.42);
   scene.background=sky; scene.fog.color.copy(sky);
 
-  if(controls.isLocked&&!paused){
-    velocity.x-=velocity.x*7.5*dt;
-    velocity.z-=velocity.z*7.5*dt;
-    direction.z=Number(keys['KeyW'])-Number(keys['KeyS']);
-    direction.x=Number(keys['KeyD'])-Number(keys['KeyA']);
-    direction.normalize();
+  if((controls.isLocked||isMobile)&&!paused){
+    // Input unificato
+    let inputX=0, inputZ=0, sprint=false;
+    if(isMobile){
+      inputX=joy.dx; inputZ=-joy.dy; sprint=joy.sprint;
+    } else {
+      inputZ=Number(keys['KeyW'])-Number(keys['KeyS']);
+      inputX=Number(keys['KeyD'])-Number(keys['KeyA']);
+      sprint=keys['ShiftLeft'];
+    }
 
-    const sprint=keys['ShiftLeft']&&G.stamina>4;
-    if(sprint&&(direction.x||direction.z)) G.stamina=Math.max(0,G.stamina-16*dt);
-    else G.stamina=Math.min(100,G.stamina+11*dt);
+    // Fisica con inerzia
+    const maxSpeed = G.onHorse ? (sprint ? 16 : 9.5) : (sprint ? 6.2 : 3.8);
+    const accel = G.onHorse ? 28 : 38;
+    const friction = G.onHorse ? 5.5 : 9;
 
-    const spd=(G.onHorse?12.5:4.4)*(sprint?1.65:1);
-    if(direction.z) velocity.z-=direction.z*spd*15*dt;
-    if(direction.x) velocity.x-=direction.x*spd*15*dt;
+    camera.getWorldDirection(forward);
+    forward.y=0; forward.normalize();
+    right.crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
 
+    const wish=new THREE.Vector3();
+    wish.addScaledVector(forward, inputZ);
+    wish.addScaledVector(right, inputX);
+    if(wish.length()>0) wish.normalize();
+
+    // Accelerazione
+    G.vel.x += wish.x * accel * dt;
+    G.vel.z += wish.z * accel * dt;
+
+    // Attrito
+    G.vel.x -= G.vel.x * friction * dt;
+    G.vel.z -= G.vel.z * friction * dt;
+
+    // Limite velocità
+    const spd=Math.sqrt(G.vel.x*G.vel.x + G.vel.z*G.vel.z);
+    if(spd > maxSpeed){
+      G.vel.x = G.vel.x / spd * maxSpeed;
+      G.vel.z = G.vel.z / spd * maxSpeed;
+    }
+
+    // Stamina
+    if(sprint && (inputX||inputZ)) G.stamina=Math.max(0,G.stamina-15*dt);
+    else G.stamina=Math.min(100,G.stamina+10*dt);
+    if(G.stamina<=0) sprint=false;
+
+    // Movimento + collisione soft
     const old=camera.position.clone();
-    controls.moveRight(-velocity.x*dt);
-    controls.moveForward(-velocity.z*dt);
-    if(checkCollision(camera.position)) camera.position.copy(old);
+    camera.position.x += G.vel.x * dt;
+    camera.position.z += G.vel.z * dt;
 
-    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);
-    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);
-    camera.position.y=G.onHorse?2.6:1.75;
+    if(checkCollision(camera.position)){
+      // Prova a scivolare
+      camera.position.x = old.x;
+      if(checkCollision(camera.position)){
+        camera.position.x += G.vel.x * dt;
+        camera.position.z = old.z;
+        if(checkCollision(camera.position)){
+          camera.position.copy(old);
+          G.vel.set(0,0,0);
+        }
+      }
+    }
+
+    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-110,110);
+    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-110,110);
+    camera.position.y = G.onHorse ? 2.55 : 1.75;
 
     if(G.onHorse){
       horse.position.x=camera.position.x;
       horse.position.z=camera.position.z;
-      horse.rotation.y=camera.rotation.y+Math.PI;
-    }else{
+      // Rotazione cavallo verso direzione di movimento
+      if(spd>0.8){
+        const targetAngle=Math.atan2(G.vel.x, G.vel.z);
+        horse.rotation.y = THREE.MathUtils.lerp(horse.rotation.y, targetAngle, 1-Math.exp(-6*dt));
+      }
+    } else {
       player.position.x=camera.position.x;
       player.position.z=camera.position.z;
     }
 
     // Interazione
-    let closest=null,minD=99;
+    let closest=null, minD=99;
     for(const i of interactables){
       const d=camera.position.distanceTo(i.pos);
-      if(d<i.range&&d<minD){minD=d;closest=i;}
+      if(d<i.range && d<minD){minD=d;closest=i;}
     }
     G.interactable=closest;
     const inter=document.getElementById('interact');
     inter.style.opacity=closest?1:0;
-    if(closest) inter.textContent=`[E] ${closest.name}`;
+    if(closest) inter.textContent = isMobile ? `${closest.name}` : `[E] ${closest.name}`;
   }
 
-  // NPC camminata
+  // NPC
   npcs.forEach(n=>{
     n.timer-=dt;
-    if(n.timer<=0){n.dir+=(Math.random()-0.5)*1.6;n.timer=1.8+Math.random()*2.5;}
+    if(n.timer<=0){n.dir+=(Math.random()-0.5)*1.5; n.timer=1.6+Math.random()*2.4;}
     n.mesh.position.x+=Math.sin(n.dir)*n.speed*dt;
     n.mesh.position.z+=Math.cos(n.dir)*n.speed*dt;
     n.mesh.rotation.y=n.dir;
-    n.walkPhase+=dt*n.speed*6;
-    // leggera oscillazione
-    n.mesh.children[0].rotation.x=Math.sin(n.walkPhase)*0.25;
-    n.mesh.children[1].rotation.x=Math.sin(n.walkPhase+Math.PI)*0.25;
+    n.walkPhase+=dt*n.speed*5.5;
+    if(n.mesh.children[0]) n.mesh.children[0].rotation.x=Math.sin(n.walkPhase)*0.22;
+    if(n.mesh.children[1]) n.mesh.children[1].rotation.x=Math.sin(n.walkPhase+Math.PI)*0.22;
   });
 
-  if(G.msgTimer>0){G.msgTimer-=dt;if(G.msgTimer<=0)document.getElementById('msg').style.opacity=0;}
-  if(G.wanted>0&&Math.random()<0.0007)G.wanted--;
+  if(G.msgTimer>0){G.msgTimer-=dt; if(G.msgTimer<=0) document.getElementById('msg').style.opacity=0;}
+  if(G.wanted>0 && Math.random()<0.0006) G.wanted--;
 
   updateHUD();
   renderer.render(scene,camera);
